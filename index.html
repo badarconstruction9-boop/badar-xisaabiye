@@ -285,11 +285,12 @@ let pending=null;
 function readImport(text){
   const rows=parseCSV(text),h=(rows.shift()||[]).map(s=>s.trim().toLowerCase()),errs=[],map=new Map();
   if(!h.includes('magaca')||!h.includes('lacagta')||!h.includes('laanta'))return{errs:['Safka koowaad waa inuu lahaadaa magaca, laanta, lacagta.'],list:[]};
-  const isDate=s=>!s||(/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s)));
+  const cols=['taariikhda_deynta','taariikhda_bilowga'].map(k=>h.indexOf(k)).filter(j=>j>=0),order=dateOrder(rows.flatMap(r=>cols.map(j=>r[j]||'')));
   rows.forEach((r,i)=>{
     if(!r.join('').trim())return;const o={};h.forEach((k,j)=>o[k]=(r[j]||'').trim());
+    let badDate='';['taariikhda_deynta','taariikhda_bilowga'].forEach(k=>{const v=toISO(o[k],order);if(v===null)badDate=o[k];o[k]=v||''});
     const br=S.branches.find(b=>b.name.toLowerCase()===o.laanta.toLowerCase()),amt=Number(o.lacagta.replace(/[$,\s]/g,''));
-    const why=!o.magaca?'magac ma leh':!br?'laanta lama aqoon':!(amt>0)?'lacagta khaldan':(!isDate(o.taariikhda_deynta)||!isDate(o.taariikhda_bilowga))?'taariikhda waa inay noqotaa SSSS-BB-MM (2026-03-25)':'';
+    const why=!o.magaca?'magac ma leh':!br?'laanta lama aqoon':!(amt>0)?'lacagta khaldan':badDate?'taariikhda lama fahmin: '+badDate+' (qor 25/03/2026 ama 03/2026)':'';
     if(why)return errs.push('Safka '+(i+2)+': '+why);
     const key=o.magaca.toLowerCase()+'|'+phoneKey(o.telefoon||'');
     if(!map.has(key)){const old=D.find(d=>d.name.toLowerCase()===o.magaca.toLowerCase()&&phoneKey(d.phone)===phoneKey(o.telefoon||''));
@@ -320,7 +321,7 @@ const act={
   brCsv:()=>download('laanta.csv',csv([['Magaca','Telefoon','Deynta','La bixiyay','Haraaga','Meelaha kale'],...D.map(x=>[x,inBr(x,F.sel)]).filter(([,r])=>r.t||r.p).map(([x,r])=>[x.name,x.phone,r.t,r.p,r.l,others(x,F.sel)])])),
   repCsv:()=>download('warbixin-'+F.year+'.csv',csv([['Bisha','La xereeyay','Laamaha loo dhiibay','Mushahar iyo kharash'],...yearData().months.map(m=>[m.n,m.g,m.h,m.c])])),
   backup:()=>download('badar-backup-'+today()+'.json',JSON.stringify({settings:S,debtors:D,expenses:E})),
-  csvOpen:()=>{pending=null;open(`<h2 style="margin-top:0">Ka soo geli CSV</h2><p>Excel ku qor, kadib “Save as CSV”. Saf kasta = hal deyn. Magac iyo telefoon isku mid ah = hal qof. Taariikhdu: 2026-03-25.</p><p class="mut">Magacyada laamaha: ${S.branches.map(b=>esc(b.name)).join(' · ')}</p><div class="row"><button data-act="tpl">Soo deji qaab-dhismeedka</button><input type="file" id="csvf" accept=".csv"></div><div id="prev"></div><button data-act="close">Xir</button>`)},
+  csvOpen:()=>{pending=null;open(`<h2 style="margin-top:0">Ka soo geli CSV</h2><p>Excel ku qor, kadib “Save as CSV”. Saf kasta = hal deyn. Magac iyo telefoon isku mid ah = hal qof. Taariikhda: 25/03/2026 (maalin/bil/sano) ama 03/2026.</p><p class="mut">Magacyada laamaha: ${S.branches.map(b=>esc(b.name)).join(' · ')}</p><div class="row"><button data-act="tpl">Soo deji qaab-dhismeedka</button><input type="file" id="csvf" accept=".csv"></div><div id="prev"></div><button data-act="close">Xir</button>`)},
   tpl:()=>download('deymaha-tusaale.csv',csv([HEAD])),
   doImport:async(_,b)=>{if(!pending)return;b.disabled=true;const list=pending;pending=null;let n=0;for(const x of list){try{await cloud.saveDebtor(x,!D.some(d=>d.id===x.id));n++}catch(e){fail({message:x.name+': '+why(e)})}b.textContent=n+' / '+list.length}b.textContent=n+' / '+list.length+' qof ayaa la kaydiyay';await reload()}
 };
@@ -334,7 +335,7 @@ document.addEventListener('change',async e=>{
   if(t.id==='fst'){F.st=t.value;$('#list').innerHTML=debtorRows()}
   if(t.id==='yr'){F.year=+t.value;render()}
   if(t.id==='csvf'&&admin&&t.files[0]){const r=readImport(await t.files[0].text());pending=r.list;
-    $('#prev').innerHTML=`<p>${r.list.length} qof ayaa diyaar ah, ${r.errs.length} dhibaato.</p><ul class="bad">${r.errs.slice(0,30).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${r.list.length?'<p><button class="p" data-act="doImport">Kaydi kuwa saxda ah</button></p>':''}`}
+    $('#prev').innerHTML=`<p>${r.list.length} qof ayaa diyaar ah, ${r.errs.length} dhibaato.</p><ul class="bad">${r.errs.slice(0,30).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${r.list.length?'<p><b>Ka hor intaanad kaydin, hubi taariikhaha (sano-bil-maalin):</b></p>'+table(['Magaca','Laanta','#Lacagta','Deynta la qaatay','Bixinta bilaabmayso'],r.list.slice(0,8).map(x=>{const d=x.debts[x.debts.length-1];return`<tr><td>${esc(x.name)}</td><td>${esc(bname(d.branch))}</td><td class="n">${money(d.amount)}</td><td>${esc(d.date||'—')}</td><td>${esc(x.start||'—')}</td></tr>`})):''}${r.list.length?'<p><button class="p" data-act="doImport">Kaydi kuwa saxda ah</button></p>':''}`}
   if(t.id==='restore'&&admin&&t.files[0]){let j;try{j=JSON.parse(await t.files[0].text());if(!Array.isArray(j.debtors)||!Array.isArray(j.expenses))throw 0}catch{return note('Faylkani backup sax ah maaha.')}
     note('Backup-ka ayaa la soo celinayaa…');
     if(await save(()=>cloud.restore(j)))note('Backup-ka waa la soo celiyay.')}

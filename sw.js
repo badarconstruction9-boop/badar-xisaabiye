@@ -1,4 +1,4 @@
-const C='badar-sb-v4',F=['./','index.html','config.js','cloud.js','supabase.js','extra.js','logo.png','icon-maskable.png','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='badar-sb-v5',F=['./','index.html','config.js','cloud.js','supabase.js','extra.js','logo.png','icon-maskable.png','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n))))));
 // Faylasha app-ka oo keliya ayaa la kaydiyaa; xogta Supabase marna lama kaydiyo.
