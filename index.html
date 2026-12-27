@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badar Group: Maareynta Deymaha</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f6b52">
+<meta name="claude:search" content="Nidaam Af-Soomaali ah oo lagu maareeyo deymaha macaamiisha iyo ururintooda. Waxaad ku diiwaangelisaa deynbixiyeyaal, lacag bixinno, laamo iyo kharash, waxaadna aragtaa dashboard iyo warbixin sannadle ah. Debt collection tracker.">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#14211d;--mut:#5d6b66;--line:#dde4e1;--pri:#0f6b52;--priink:#fff;--bad:#b3362b;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#101614;--card:#19211e;--ink:#e8efec;--mut:#98a8a2;--line:#2c3834;--pri:#4cc3a0;--priink:#06241b;--bad:#ff8a7d;--warn:#e6b45c}}
+:root[data-theme=dark]{--bg:#101614;--card:#19211e;--ink:#e8efec;--mut:#98a8a2;--line:#2c3834;--pri:#4cc3a0;--priink:#06241b;--bad:#ff8a7d;--warn:#e6b45c}
+:root[data-theme=light]{--bg:#f4f6f5;--card:#fff;--ink:#14211d;--mut:#5d6b66;--line:#dde4e1;--pri:#0f6b52;--priink:#fff;--bad:#b3362b;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{padding:14px 16px 0;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 10px}h2{font-size:16px;margin:22px 0 8px}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{border:0;background:none;color:var(--mut);padding:9px 12px;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--pri);font-weight:600}
+main{padding:16px;max-width:1100px;margin:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer}
+button.p{background:var(--pri);color:var(--priink);border-color:var(--pri);font-weight:600}
+button.d{color:var(--bad)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%}
+label{display:block;font-size:13px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.card span,.mut{color:var(--mut);font-size:13px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{font-size:12px;color:var(--mut)}td.n,th.n{text-align:right}
+tr.c{cursor:pointer}td.w{white-space:normal;min-width:180px}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:end}.row>*{flex:0 0 auto}.row input,.row select{width:auto}.grow{flex:1 1 200px}.grow input{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--pri)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:min(760px,96vw);max-height:92vh;padding:16px}
+dialog::backdrop{background:#0008}
+#note{padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);color:var(--warn)}#note:empty{display:none}
+.debt{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:6px}
+@media(max-width:560px){.debt{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="row" style="justify-content:space-between;align-items:center"><h1 id="co" style="margin:0">Badar Group</h1><span><button id="inst" data-act="install" hidden>Ku shub app ahaan</button> <button id="lock" data-act="lock" hidden>Ka bax</button></span></div><nav id="nav"></nav></header>
+<div id="note"></div>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script>
+'use strict';
+const BR=['Bakhaarka Raashinka Gabiley','Bakhaarka Dhiska Gabiley','Bakhaarka Raashinka Hargeisa','Bakhaarka Dhiska Hargeisa','Construction Gabiley','Construction Hargeisa','Badar Fuel Station','Badar Aluminum','Badar Welding Shop'];
+const DEF={company:'Badar Group',currency:'$',target:200000,collectors:'',branches:BR.map((n,i)=>({id:'b'+(i+1),name:n,on:true}))};
+let admin=false,role=null,me=null,idle,unwatch=null,timer,S=DEF,D=[],E=[],tab='dash',F={q:'',br:'',st:'',sel:'',year:new Date().getFullYear()};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const money=n=>esc(S.currency)+num(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const sum=(a,f)=>Math.round(a.reduce((t,x)=>t+num(f(x)),0)*100)/100;
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const bname=id=>(S.branches.find(b=>b.id===id)||{}).name||'Laan aan la aqoon';
+const opts=(list,sel)=>list.map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`).join('');
+const brOpts=(sel,all)=>(all?`<option value="">${all}</option>`:'')+opts(S.branches.filter(b=>b.on||b.id===sel).map(b=>[b.id,b.name]),sel);
+
+function calc(x){
+  const total=sum(x.debts||[],d=>d.amount),paid=sum(x.payments||[],p=>p.amount),left=Math.round((total-paid)*100)/100;
+  let exp=0;const m=num(x.months),s=x.start;
+  if(s&&m>0&&s<=today()){const a=new Date(s),b=new Date(today());let el=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()-(b.getDate()<a.getDate()?1:0);exp=total*Math.min(1,Math.max(0,el)/m)}
+  const late=Math.max(0,Math.round((exp-paid)*100)/100);
+  const st=left<=0&&total>0?'done':(!s||!m)?'noplan':late>0.5?'late':'run';
+  return{total,paid,left,late,st,monthly:m>0?total/m:0};
+}
+const ST={done:['Dhammaystiran','ok'],late:['Dib u dhac','bad'],run:['Socda','warn'],noplan:['Qorshe la’aan','mut']};
+const badge=s=>`<span class="${ST[s][1]}">${ST[s][0]}</span>`;
+const inBr=(x,b)=>{const t=sum((x.debts||[]).filter(d=>d.branch===b),d=>d.amount),p=sum((x.payments||[]).filter(d=>d.branch===b),d=>d.amount);return{t,p,l:Math.round((t-p)*100)/100}};
+const allPays=()=>D.flatMap(x=>(x.payments||[]).map(p=>({...p,who:x.name})));
+const table=(head,rows,empty)=>rows.length?`<div class="tw"><table><thead><tr>${head.map(h=>h[0]==='#'?`<th class="n">${h.slice(1)}</th>`:`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<p class="mut">${empty||'Weli xog ma jirto.'}</p>`;
+const card=(t,v,sub,c)=>`<div class="card"><span>${t}</span><b class="${c||''}">${v}</b><span>${sub||''}</span></div>`;
+const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+
+const V={};
+V.dash=()=>{
+  const c=D.map(x=>({x,...calc(x)})),total=sum(c,r=>r.total),paid=sum(c,r=>r.paid),left=sum(c,r=>Math.max(0,r.left));
+  const month=today().slice(0,7),pm=sum(allPays().filter(p=>p.date.startsWith(month)),p=>p.amount),tm=num(S.target)/12;
+  const ages=[['Wax ka yar 1 sano',0,1],['1–3 sano',1,3],['3–5 sano',3,5],['5 sano iyo ka badan',5,999],['Taariikh ma leh',-1,-1]].map(([n,a,b])=>{
+    const l=[];D.forEach(x=>{const k=calc(x);if(k.total<=0||k.left<=0)return;(x.debts||[]).forEach(d=>{const y=d.date?(Date.now()-new Date(d.date))/31557600000:-1;if(a<0?!d.date:(d.date&&y>=a&&y<b))l.push(num(d.amount)*k.left/k.total)})});
+    const v=sum(l,z=>z);return`<tr><td>${n}</td><td class="n">${money(v)}</td><td>${bar(pct(v,left))}</td></tr>`});
+  const late=c.filter(r=>r.st==='late').sort((a,b)=>b.late-a.late);
+  return`<div class="cards">
+  ${card('Deynta guud',money(total),D.length+' deynbixiye')}
+  ${card('La soo xereeyay',money(paid),pct(paid,total)+'% deynta guud','ok')}
+  ${card('Haraaga maqan',money(left),c.filter(r=>r.left>0).length+' qof ayaa leh')}
+  ${card('Bishan la xereeyay',money(pm),'Hadafka bishii '+money(Math.round(tm)),pm<tm?'warn':'ok')}
+  ${card('Dib u dhac',money(sum(late,r=>r.late)),late.length+' qof','bad')}
+  ${card('Qorshe la’aan',c.filter(r=>r.st==='noplan').length,'aan lahayn muddo bixin','warn')}</div>
+  <h2>Laamaha</h2>${table(['Laanta','#Deynta','#La bixiyay','#Haraaga','Horumar'],S.branches.map(b=>{const l=D.map(x=>inBr(x,b.id)),t=sum(l,r=>r.t),p=sum(l,r=>r.p);return t||p?`<tr class="c" data-act="goBr" data-id="${esc(b.id)}"><td>${esc(b.name)}</td><td class="n">${money(t)}</td><td class="n">${money(p)}</td><td class="n">${money(t-p)}</td><td>${bar(pct(p,t))}</td></tr>`:''}).filter(Boolean))}
+  <h2>Da’da deynta maqan</h2>${table(['Da’da','#Lacagta','Saamiga'],D.length?ages:[])}
+  <h2>Kuwa ugu dib u dhaca badan</h2>${table(['Magaca','Telefoon','#Dib u dhac','#Haraaga','Ballanta'],late.slice(0,15).map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="n bad">${money(r.late)}</td><td class="n">${money(r.left)}</td><td>${esc(r.x.promise||'—')}</td></tr>`),'Cidina dib uma dhicin.')}`;
+};
+
+function filtered(){
+  const q=F.q.toLowerCase();
+  return D.map(x=>({x,...calc(x)})).filter(r=>(!q||[r.x.name,r.x.phone,r.x.gname,r.x.gphone].join(' ').toLowerCase().includes(q))&&(!F.br||(r.x.debts||[]).some(d=>d.branch===F.br))&&(!F.st||r.st===F.st)).sort((a,b)=>b.left-a.left);
+}
+function debtorRows(){
+  return table(['Magaca','Telefoon','Laamaha','#Deynta','#La bixiyay','#Haraaga','Xaalad'],filtered().map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="w">${[...new Set((r.x.debts||[]).map(d=>bname(d.branch)))].map(esc).join(', ')}</td><td class="n">${money(r.total)}</td><td class="n">${money(r.paid)}</td><td class="n">${money(r.left)}</td><td>${badge(r.st)}</td></tr>`),'Deynbixiye lama helin. Ku bilow “Diiwaangeli” ama “Ka soo geli CSV”.');
+}
+V.debtors=()=>`<div class="row"><button class="p" data-act="edit">+ Diiwaangeli deynbixiye</button>${admin?'<button data-act="csvOpen">Ka soo geli CSV</button>':''}</div>
+<div class="row"><div class="grow"><input id="q" placeholder="Raadi magac ama telefoon" value="${esc(F.q)}"></div><select id="fbr">${brOpts(F.br,'Dhammaan laamaha')}</select><select id="fst"><option value="">Dhammaan xaaladaha</option>${opts(Object.entries(ST).map(([k,v])=>[k,v[0]]),F.st)}</select></div><div id="list">${debtorRows()}</div>`;
+
+V.branches=()=>{
+  if(!F.sel)return`<h2>${esc(S.company)}: laamaha</h2><div class="cards">${S.branches.map(b=>{const l=D.map(x=>inBr(x,b.id));return`<button class="card" style="text-align:left" data-act="goBr" data-id="${esc(b.id)}"><span>${esc(b.name)}</span><b>${money(sum(l,r=>r.l))}</b><span>${l.filter(r=>r.l>0).length} deynbixiye</span></button>`}).join('')}</div>`;
+  const rows=D.map(x=>({x,...inBr(x,F.sel)})).filter(r=>r.t||r.p).sort((a,b)=>b.l-a.l);
+  return`<div class="row"><button data-act="goBr" data-id="">← Dhammaan laamaha</button>${admin?'<button data-act="brCsv">Soo deji CSV</button>':''}</div><h2>${esc(bname(F.sel))}: ${money(sum(rows,r=>r.l))} ayaa maqan</h2>
+  ${table(['Magaca','Telefoon','#Deynta laantan','#La bixiyay','#Haraaga','Meelaha kale ee lagu leeyahay'],rows.map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="n">${money(r.t)}</td><td class="n">${money(r.p)}</td><td class="n">${money(r.l)}</td><td class="w">${esc(others(r.x,F.sel))||'—'}</td></tr>`),'Laantan cid deyn kuma leh.')}`;
+};
+const others=(x,b)=>S.branches.filter(o=>o.id!==b).map(o=>[o.name,inBr(x,o.id).l]).filter(a=>a[1]>0).map(a=>a[0]+' ('+S.currency+a[1].toLocaleString('en-US')+')').join(', ');
+
+const ET={handover:'Lacag laanta loo dhiibay',salary:'Mushahar ururin',cost:'Kharash ururin'};
+V.expenses=()=>{
+  const P=allPays(),got=sum(P,p=>p.amount),out=sum(E,e=>e.amount);
+  return`<div class="cards">${card('La soo xereeyay',money(got))}${card('Laamaha loo dhiibay',money(sum(E.filter(e=>e.type==='handover'),e=>e.amount)))}${card('Mushahar iyo kharash',money(sum(E.filter(e=>e.type!=='handover'),e=>e.amount)))}${card('Gacanta ku hadhay',money(got-out),'xereyn − wax kasta oo baxay',got<out?'bad':'ok')}</div>
+  <h2>Diiwaangeli lacag baxday</h2><form id="ef" class="card grid">
+  <label>Nooca<select name="type">${opts(Object.entries(ET),'handover')}</select></label><label>Laanta<select name="branch">${brOpts('','Guud (laan gaar ah maaha)')}</select></label>
+  <label>Lacagta<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Taariikhda<input name="date" type="date" value="${today()}" required></label>
+  <label>Faahfaahin<input name="note"></label><label>&nbsp;<button class="p" style="width:100%">Kaydi</button></label></form>
+  <h2>Laan kasta</h2>${table(['Laanta','#La xereeyay','#Loo dhiibay','#Mushahar/kharash','#Weli lama dhiibin'],[...S.branches,{id:'',name:'Guud'}].map(b=>{const g=sum(P.filter(p=>p.branch===b.id),p=>p.amount),l=E.filter(e=>(e.branch||'')===b.id),h=sum(l.filter(e=>e.type==='handover'),e=>e.amount),k=sum(l.filter(e=>e.type!=='handover'),e=>e.amount);return g||h||k?`<tr><td>${esc(b.name)}</td><td class="n">${money(g)}</td><td class="n">${money(h)}</td><td class="n">${money(k)}</td><td class="n">${money(g-h-k)}</td></tr>`:''}).filter(Boolean))}
+  <h2>Diiwaanka</h2>${table(['Taariikh','Nooca','Laanta','#Lacag','Faahfaahin',''],[...E].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<tr><td>${esc(e.date)}</td><td>${ET[e.type]||''}</td><td>${e.branch?esc(bname(e.branch)):'Guud'}</td><td class="n">${money(e.amount)}</td><td class="w">${esc(e.note)}</td><td>${admin?`<button class="d" data-act="delExp" data-id="${esc(e.id)}">Tirtir</button>`:''}</td></tr>`))}`;
+};
+
+const MN=['Janaayo','Febraayo','Maarso','Abriil','May','Juun','Luuliyo','Ogosto','Sebtembar','Oktoobar','Nofembar','Desembar'];
+function yearData(){
+  const y=String(F.year),P=allPays().filter(p=>p.date.startsWith(y)),X=E.filter(e=>e.date.startsWith(y));
+  return{P,X,months:MN.map((n,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),g=sum(P.filter(p=>p.date.startsWith(k)),p=>p.amount),h=sum(X.filter(e=>e.date.startsWith(k)&&e.type==='handover'),e=>e.amount),c=sum(X.filter(e=>e.date.startsWith(k)&&e.type!=='handover'),e=>e.amount);return{n,g,h,c}})};
+}
+V.report=()=>{
+  const{P,X,months}=yearData(),g=sum(P,p=>p.amount),c=sum(X.filter(e=>e.type!=='handover'),e=>e.amount);
+  const years=[...new Set([new Date().getFullYear(),F.year,...allPays().map(p=>+p.date.slice(0,4)),...E.map(e=>+e.date.slice(0,4))])].sort((a,b)=>b-a);
+  const max=Math.max(1,...months.map(m=>m.g));
+  return`<div class="row"><select id="yr">${opts(years.map(v=>[String(v),String(v)]),String(F.year))}</select><button data-act="repCsv">Soo deji CSV</button></div>
+  <div class="cards">${card('La xereeyay '+F.year,money(g),pct(g,num(S.target))+'% hadafka '+money(S.target),'ok')}${card('Kharashka ururinta',money(c),g?(c/g*100).toFixed(1)+'% wixii la xereeyay':'')}${card('Faa’iidada saafiga ah',money(g-c),'xereyn − mushahar iyo kharash')}</div>
+  <h2>Bil kasta</h2>${table(['Bisha','#La xereeyay','#Laamaha loo dhiibay','#Mushahar/kharash','Jaantus'],months.map(m=>`<tr><td>${m.n}</td><td class="n">${money(m.g)}</td><td class="n">${money(m.h)}</td><td class="n">${money(m.c)}</td><td style="width:35%">${bar(pct(m.g,max))}</td></tr>`))}
+  <h2>Laan kasta</h2>${table(['Laanta','#La xereeyay'],S.branches.map(b=>{const v=sum(P.filter(p=>p.branch===b.id),p=>p.amount);return v?`<tr><td>${esc(b.name)}</td><td class="n">${money(v)}</td></tr>`:''}).filter(Boolean))}`;
+};
+
+V.settings=()=>admin?`<form id="sf" class="card grid">
+<label>Magaca shirkadda<input name="company" value="${esc(S.company)}" required></label><label>Calaamadda lacagta<input name="currency" value="${esc(S.currency)}" required></label>
+<label>Hadafka sannadka<input name="target" type="number" min="0" value="${num(S.target)}"></label><label>Shaqaalaha ururiya (hakad u dhexeysii)<input name="collectors" value="${esc(S.collectors)}"></label>
+<label>&nbsp;<button class="p" style="width:100%">Kaydi</button></label></form>
+<h2>Laamaha</h2>${table(['Magaca','Xaalad',''],S.branches.map(b=>`<tr><td><input data-bn="${esc(b.id)}" value="${esc(b.name)}" style="min-width:220px"></td><td>${b.on?'Furan':'Xiran'}</td><td><button data-act="brSave" data-id="${esc(b.id)}">Kaydi magaca</button> <button data-act="brToggle" data-id="${esc(b.id)}">${b.on?'Xir':'Fur'}</button></td></tr>`))}
+<div class="row" style="margin-top:8px"><div class="grow"><input id="newbr" placeholder="Magaca laanta cusub"></div><button data-act="brAdd">+ Ku dar laan</button></div>
+<h2>Nuqul kayd ah (backup)</h2><p class="mut">Toddobaad kasta hal mar soo deji, meel ammaan ah dhig.</p><div class="row"><button class="p" data-act="backup">Soo deji backup</button><label>Ka soo celi backup<input type="file" id="restore" accept=".json"></label></div>`:`<p>Settings-ka waxa beddeli kara admin-ka oo keliya.</p>`;
+
+const TABS={dash:'Dashboard',debtors:'Deynbixiyeyaal',branches:'Laamaha',expenses:'Kharashaad',report:'Warbixin sannadle',settings:'Settings'};
+const allowed=()=>Object.keys(TABS).filter(k=>admin||['dash','debtors','branches'].includes(k));
+function lockScreen(){
+  if(cloud.error)return`<p class="bad">${esc(cloud.error)}</p>`;
+  if(me)return`<p>${role==='pending'?'Akoonkan weli lama ogolaan. La xidhiidh admin-ka.':'Xogta waa la soo rarayaa…'}</p><button data-act="lock">Ka bax</button>`;
+  return`<form id="login" class="card" style="max-width:340px;margin:40px auto"><label style="margin-bottom:8px">Email<input name="email" type="email" autocomplete="username" required></label><label style="margin-bottom:8px">Password<input name="password" type="password" autocomplete="current-password" required></label><p id="lerr" class="bad"></p><button class="p">Gal</button></form>`;
+}
+function clear(){role=null;admin=false;me=null;D=[];E=[];S=DEF;tab='dash';F.q=F.br=F.st=F.sel='';if(unwatch)unwatch();unwatch=null;dlg.close();dlg.innerHTML='';render()}
+async function lock(){await cloud.signOut();clear()}
+const touch=()=>{clearTimeout(idle);if(me)idle=setTimeout(lock,1800000)};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,touch));
+function render(){
+  $('#co').textContent=S.company;
+  $('#lock').hidden=!me;
+  const ok=role==='admin'||role==='user';
+  if(!ok){$('#nav').innerHTML='';$('#main').innerHTML=lockScreen();return}
+  if(!allowed().includes(tab))tab='dash';
+  $('#nav').innerHTML=allowed().map(k=>[k,TABS[k]]).map(([k,v])=>`<button class="${k===tab?'on':''}" data-act="tab" data-id="${k}">${v}</button>`).join('');
+  $('#main').innerHTML=V[tab]();
+}
+// Do not wipe a field that the person is typing in when shared data changes.
+function refresh(){const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){if($('#list'))$('#list').innerHTML=debtorRows();return}render()}
+const note=t=>{$('#note').textContent=t||''};
+const why=e=>e.code==='23505'?'Telefoonkan ama diiwaankan hore ayuu u jiray.':e.code==='23503'?'Lama tirtiri karo: lacag bixin ayaa ku diiwaan gashan. Marka hore tirtir bixinta.':/fetch|network/i.test(e.message||'')?'Internet ma jiro. Hubi oo mar kale isku day.':(e.message||'khalad');
+function fail(e){const t='Lama kaydin: '+why(e);note(t);if(dlg.open){let p=$('#dmsg');if(!p){p=document.createElement('p');p.id='dmsg';p.className='bad';dlg.prepend(p)}p.textContent=t;dlg.scrollTop=0}}
+async function reload(){
+  if(!role||role==='pending')return;
+  try{const r=await cloud.load(admin);if(!role)return;D=r.D;E=r.E;S=r.S?{...DEF,...r.S}:DEF;note('');refresh()}catch(e){note('Xogta lama soo rari karo: '+why(e))}
+}
+const soon=()=>{clearTimeout(timer);timer=setTimeout(reload,600)};
+async function save(fn){try{await fn()}catch(e){fail(e);await reload();return false}note('');await reload();return true}
+const putS=patch=>save(()=>cloud.saveSettings({...S,...patch}));
+
+const dlg=$('#dlg');
+function open(html){dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
+const debtRow=d=>`<div class="debt" data-did="${esc(d.id)}"><select class="db" aria-label="Laanta">${brOpts(d.branch)}</select><input class="da" type="number" min="0.01" step="0.01" placeholder="Lacagta" value="${esc(d.amount)}" required><input class="dd" type="date" title="Taariikhda deynta la qaatay" value="${esc(d.date)}"><button type="button" data-act="rmDebt" aria-label="Ka saar">✕</button></div>`;
+function editForm(x){
+  const n=x||{id:'',name:'',phone:'',gname:'',gphone:'',start:today(),months:12,note:'',debts:[{id:uid(),branch:(S.branches.find(b=>b.on)||{}).id,amount:'',date:''}]};
+  open(`<form id="df" data-id="${esc(n.id)}"><h2 style="margin-top:0">${x?'Wax ka beddel':'Deynbixiye cusub'}</h2><div class="grid">
+  <label>Magaca<input name="name" value="${esc(n.name)}" required></label><label>Telefoonka<input name="phone" inputmode="tel" value="${esc(n.phone)}"></label>
+  <label>Magaca damiinka<input name="gname" value="${esc(n.gname)}"></label><label>Telefoonka damiinka<input name="gphone" inputmode="tel" value="${esc(n.gphone)}"></label>
+  <label>Taariikhda uu bixinta bilaabayo<input name="start" type="date" value="${esc(n.start)}"></label><label>Muddada (bilood)<input name="months" type="number" min="1" max="120" value="${esc(n.months)}"></label></div>
+  <h2>Deymaha (laan kasta saf gaar ah)</h2><p class="mut">Laanta · Lacagta · Taariikhda deynta la qaatay</p><div id="debts">${n.debts.map(debtRow).join('')}</div><button type="button" data-act="addDebt">+ Laan kale</button>
+  <label style="margin-top:10px">Faahfaahin (memo)<textarea name="note" rows="2">${esc(n.note)}</textarea></label><p id="ferr" class="bad"></p>
+  <div class="row"><button class="p">Kaydi</button><button type="button" data-act="close">Jooji</button></div></form>`);
+}
+function view(id){
+  const x=D.find(d=>d.id===id);if(!x)return dlg.close();
+  const k=calc(x),who=String(S.collectors).split(',').map(s=>s.trim()).filter(Boolean);
+  const where=[...new Set((x.debts||[]).map(d=>d.branch))];
+  open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${badge(k.st)}</h2><button data-act="close">Xir</button></div>
+  <p>Tel: ${esc(x.phone||'—')}<br>Damiin: ${esc(x.gname||'—')} ${esc(x.gphone)}<br>Bilow: ${esc(x.start||'—')} · ${num(x.months)||'—'} bilood · qiyaastii ${money(Math.round(k.monthly))} bishii${x.note?'<br>Memo: '+esc(x.note):''}</p>
+  <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Haraaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
+  <h2>Meelaha lagu leeyahay</h2>${table(['Laanta','#Deynta','#La bixiyay','#Haraaga'],where.map(b=>{const r=inBr(x,b);return`<tr><td>${esc(bname(b))}</td><td class="n">${money(r.t)}</td><td class="n">${money(r.p)}</td><td class="n">${money(r.l)}</td></tr>`}))}
+  <h2>Lacag bixin cusub</h2><form id="pf" data-id="${esc(x.id)}" class="grid"><label>Laanta<select name="branch">${opts(where.map(b=>[b,bname(b)]),where.find(b=>inBr(x,b).l>0))}</select></label><label>Lacagta<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Taariikhda<input name="date" type="date" value="${today()}" max="${today()}" required></label><label>Habka<select name="method">${opts(['Cash','Zaad','e-Dahab','Bangi'].map(v=>[v,v]),'Cash')}</select></label><label>Qofka ururiyay<input name="by" list="who"><datalist id="who">${who.map(w=>`<option value="${esc(w)}">`).join('')}</datalist></label><label>&nbsp;<button class="p" style="width:100%">Kaydi bixinta</button></label></form><p id="perr" class="bad"></p>
+  <h2>Taariikhda bixinta</h2>${table(['Taariikh','Laanta','#Lacag','Habka','Ururiye',''],(x.payments||[]).map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(bname(p.branch))}</td><td class="n">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.by)}</td><td>${admin?`<button class="d" data-act="delPay" data-id="${esc(p.id)}">Tirtir</button>`:''}</td></tr>`))}
+  <h2>La socodka</h2><form id="nf" data-id="${esc(x.id)}" class="grid"><label>Maxaa la isla gartay?<input name="text" required></label><label>Taariikhda ballanta<input name="promise" type="date"></label><label>&nbsp;<button style="width:100%">Kaydi</button></label></form>
+  <ul>${(x.log||[]).slice().reverse().map(l=>`<li>${esc(l.date)}: ${esc(l.text)}</li>`).join('')}</ul>
+  <div class="row">${admin?`<button data-act="edit" data-id="${esc(x.id)}">Wax ka beddel</button><button class="d" data-act="delD" data-id="${esc(x.id)}">Tirtir deynbixiyaha</button>`:''}</div></div>`);
+}
+
+function download(filename,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const csv=rows=>'\ufeff'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+@-]/.test(s)&&isNaN(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
+const HEAD=['magaca','telefoon','damiin','damiin_telefoon','laanta','lacagta','taariikhda_deynta','taariikhda_bilowga','muddo_bilood','faahfaahin'];
+function parseCSV(t){
+  t=t.replace(/^\ufeff/,'');const sep=(t.split('\n')[0].split(';').length>t.split('\n')[0].split(',').length)?';':',';
+  const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===sep){r.push(c);c=''}else if(h==='\n'){r.push(c);rows.push(r);r=[];c=''}else if(h!=='\r')c+=h}
+  if(c||r.length){r.push(c);rows.push(r)}return rows;
+}
+const phoneKey=p=>String(p).replace(/\D/g,'').replace(/^(00)?252/,'').replace(/^0/,'');
+let pending=null;
+function readImport(text){
+  const rows=parseCSV(text),h=(rows.shift()||[]).map(s=>s.trim().toLowerCase()),errs=[],map=new Map();
+  if(!h.includes('magaca')||!h.includes('lacagta')||!h.includes('laanta'))return{errs:['Safka koowaad waa inuu lahaadaa magaca, laanta, lacagta.'],list:[]};
+  const isDate=s=>!s||(/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s)));
+  rows.forEach((r,i)=>{
+    if(!r.join('').trim())return;const o={};h.forEach((k,j)=>o[k]=(r[j]||'').trim());
+    const br=S.branches.find(b=>b.name.toLowerCase()===o.laanta.toLowerCase()),amt=Number(o.lacagta.replace(/[$,\s]/g,''));
+    const why=!o.magaca?'magac ma leh':!br?'laanta lama aqoon':!(amt>0)?'lacagta khaldan':(!isDate(o.taariikhda_deynta)||!isDate(o.taariikhda_bilowga))?'taariikhda waa inay noqotaa SSSS-BB-MM (2026-03-25)':'';
+    if(why)return errs.push('Safka '+(i+2)+': '+why);
+    const key=o.magaca.toLowerCase()+'|'+phoneKey(o.telefoon||'');
+    if(!map.has(key)){const old=D.find(d=>d.name.toLowerCase()===o.magaca.toLowerCase()&&phoneKey(d.phone)===phoneKey(o.telefoon||''));
+      map.set(key,old?{...old,debts:[...old.debts]}:{id:uid(),name:o.magaca,phone:o.telefoon||'',gname:o.damiin||'',gphone:o.damiin_telefoon||'',start:o.taariikhda_bilowga||'',months:num(o.muddo_bilood),note:o.faahfaahin||'',debts:[],payments:[],log:[]})}
+    const x=map.get(key),d={id:uid(),branch:br.id,amount:amt,date:o.taariikhda_deynta||''};
+    if(x.debts.some(e=>e.branch===d.branch&&num(e.amount)===amt&&(e.date||'')===d.date))return errs.push('Safka '+(i+2)+': deyntan hore ayay u jirtaa, lama darin');
+    x.debts.push(d);x.dirty=true;
+  });
+  return{errs,list:[...map.values()].filter(x=>x.dirty)};
+}
+
+// A destructive button must be pressed twice.
+function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Hubaal? Mar kale riix';return false}
+const ADMIN_ONLY=['delD','delPay','delExp','brSave','brToggle','brAdd','brCsv','repCsv','backup','csvOpen','tpl','doImport'];
+const act={
+  lock,
+  tab:(id)=>{tab=id;if(id==='branches')F.sel='';render()},
+  goBr:(id)=>{tab='branches';F.sel=id;render()},
+  view,edit:(id)=>editForm(D.find(d=>d.id===id)),close:()=>dlg.close(),
+  addDebt:()=>$('#debts').insertAdjacentHTML('beforeend',debtRow({id:uid(),branch:(S.branches.find(b=>b.on)||{}).id,amount:'',date:''})),
+  rmDebt:(_,b)=>{if($('#debts').children.length>1)b.parentElement.remove()},
+  delD:async(id,b)=>{if(sure(b)&&await save(()=>cloud.delDebtor(id)))dlg.close()},
+  delPay:async(pid,b)=>{if(!sure(b))return;const id=$('[data-view]').dataset.view;if(await save(()=>cloud.delPayment(pid)))view(id)},
+  delExp:(id,b)=>{if(sure(b))save(()=>cloud.delExpense(id))},
+  brSave:(id)=>{const v=[...document.querySelectorAll('[data-bn]')].find(i=>i.dataset.bn===id).value.trim();if(v)putS({branches:S.branches.map(b=>b.id===id?{...b,name:v}:b)})},
+  brToggle:(id)=>putS({branches:S.branches.map(b=>b.id===id?{...b,on:!b.on}:b)}),
+  brAdd:()=>{const v=$('#newbr').value.trim();if(v){$('#newbr').blur();putS({branches:[...S.branches,{id:'b'+uid(),name:v,on:true}]})}},
+  brCsv:()=>download('laanta.csv',csv([['Magaca','Telefoon','Deynta','La bixiyay','Haraaga','Meelaha kale'],...D.map(x=>[x,inBr(x,F.sel)]).filter(([,r])=>r.t||r.p).map(([x,r])=>[x.name,x.phone,r.t,r.p,r.l,others(x,F.sel)])])),
+  repCsv:()=>download('warbixin-'+F.year+'.csv',csv([['Bisha','La xereeyay','Laamaha loo dhiibay','Mushahar iyo kharash'],...yearData().months.map(m=>[m.n,m.g,m.h,m.c])])),
+  backup:()=>download('badar-backup-'+today()+'.json',JSON.stringify({settings:S,debtors:D,expenses:E})),
+  csvOpen:()=>{pending=null;open(`<h2 style="margin-top:0">Ka soo geli CSV</h2><p>Excel ku qor, kadib “Save as CSV”. Saf kasta = hal deyn. Magac iyo telefoon isku mid ah = hal qof. Taariikhdu: 2026-03-25.</p><p class="mut">Magacyada laamaha: ${S.branches.map(b=>esc(b.name)).join(' · ')}</p><div class="row"><button data-act="tpl">Soo deji qaab-dhismeedka</button><input type="file" id="csvf" accept=".csv"></div><div id="prev"></div><button data-act="close">Xir</button>`)},
+  tpl:()=>download('deymaha-tusaale.csv',csv([HEAD])),
+  doImport:async(_,b)=>{if(!pending)return;b.disabled=true;const list=pending;pending=null;let n=0;for(const x of list){try{await cloud.saveDebtor(x,!D.some(d=>d.id===x.id));n++}catch(e){fail({message:x.name+': '+why(e)})}b.textContent=n+' / '+list.length}b.textContent=n+' / '+list.length+' qof ayaa la kaydiyay';await reload()}
+};
+document.addEventListener('invalid',e=>{if(e.target.pattern)e.target.setCustomValidity('Geli 6 lambar oo keliya (0-9).')},true);
+document.addEventListener('input',e=>{if(e.target.pattern)e.target.setCustomValidity('')},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&act[b.dataset.act]&&(me||role)&&(admin||!ADMIN_ONLY.includes(b.dataset.act))&&(admin||b.dataset.act!=='edit'||!b.dataset.id))act[b.dataset.act](b.dataset.id,b)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){F.q=e.target.value;$('#list').innerHTML=debtorRows()}});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='fbr'){F.br=t.value;$('#list').innerHTML=debtorRows()}
+  if(t.id==='fst'){F.st=t.value;$('#list').innerHTML=debtorRows()}
+  if(t.id==='yr'){F.year=+t.value;render()}
+  if(t.id==='csvf'&&admin&&t.files[0]){const r=readImport(await t.files[0].text());pending=r.list;
+    $('#prev').innerHTML=`<p>${r.list.length} qof ayaa diyaar ah, ${r.errs.length} dhibaato.</p><ul class="bad">${r.errs.slice(0,30).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${r.list.length?'<p><button class="p" data-act="doImport">Kaydi kuwa saxda ah</button></p>':''}`}
+  if(t.id==='restore'&&admin&&t.files[0]){let j;try{j=JSON.parse(await t.files[0].text());if(!Array.isArray(j.debtors)||!Array.isArray(j.expenses))throw 0}catch{return note('Faylkani backup sax ah maaha.')}
+    note('Backup-ka ayaa la soo celinayaa…');
+    if(await save(()=>cloud.restore(j)))note('Backup-ka waa la soo celiyay.')}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=f.querySelector('button:not([type=button])');
+  if(btn.disabled)return;btn.disabled=true;
+  try{
+    if(f.id==='login'){
+      try{await cloud.signIn(v.email.trim(),v.password)}catch(x){$('#lerr').textContent=/invalid/i.test(x.message)?'Email ama password khaldan.':why(x)}
+      return;
+    }
+    if(!role||(!admin&&(f.id==='ef'||f.id==='sf'||(f.id==='df'&&D.some(d=>d.id===f.dataset.id)))))return;
+    if(f.id==='df'){
+      const old=D.find(d=>d.id===f.dataset.id);
+      const debts=[...f.querySelectorAll('.debt')].map(r=>({id:r.dataset.did,branch:r.querySelector('.db').value,amount:num(r.querySelector('.da').value),date:r.querySelector('.dd').value}));
+      const dup=v.phone&&D.find(d=>d.id!==f.dataset.id&&phoneKey(d.phone)===phoneKey(v.phone));
+      if(dup){$('#ferr').textContent='Telefoonkan waxa hore u leh '+dup.name+'. Ku dar deynta diiwaankiisa.';return}
+      const bad=old&&(old.payments||[]).some(p=>!debts.some(d=>d.branch===p.branch));
+      if(bad){$('#ferr').textContent='Lama saari karo laan uu lacag ku bixiyay.';return}
+      const x={payments:[],log:[],...old,...v,id:old?old.id:uid(),months:num(v.months),debts};
+      if(await save(()=>cloud.saveDebtor(x,!old)))view(x.id);
+    }
+    if(f.id==='pf'){
+      const x=D.find(d=>d.id===f.dataset.id),amt=num(v.amount);
+      if(amt>inBr(x,v.branch).l+0.001){$('#perr').textContent='Lacagtu way ka badan tahay haraaga laantan ('+S.currency+inBr(x,v.branch).l+').';return}
+      if(await save(()=>cloud.addPayment(x.id,{...v,amount:amt,id:uid()})))view(x.id);
+    }
+    if(f.id==='nf'){const x=D.find(d=>d.id===f.dataset.id);if(await save(()=>cloud.addNote(x.id,{id:uid(),date:today(),text:v.text+(v.promise?' (ballan: '+v.promise+')':''),promise:v.promise||null})))view(x.id)}
+    if(f.id==='ef'){const id=uid();if(await save(()=>cloud.addExpense(id,{...v,amount:num(v.amount)}))){document.activeElement.blur();render()}}
+    if(f.id==='sf'){if(await putS({...v,target:num(v.target)})){document.activeElement.blur();note('');render()}}
+  }finally{btn.disabled=false}
+});
+
+render();
+if(!cloud.error)cloud.onAuth(async user=>{
+  if(!user){if(me)clear();return}
+  if(me===user.id)return;
+  me=user.id;render();touch();
+  try{role=await cloud.role(me)}catch(e){note(why(e));me=null;render();return}
+  admin=role==='admin';render();
+  if(role!=='pending'){unwatch=cloud.watch(soon);await reload();render()}
+});
+else note('');
+setInterval(reload,60000);
+</script>
+</body>
+</html>
