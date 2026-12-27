@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Badar Group: Maareynta Deymaha</title>
+<title>Badar Xisaabiye</title>
+<link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0f6b52">
+<meta name="theme-color" content="#0b2447">
 <meta name="claude:search" content="Nidaam Af-Soomaali ah oo lagu maareeyo deymaha macaamiisha iyo ururintooda. Waxaad ku diiwaangelisaa deynbixiyeyaal, lacag bixinno, laamo iyo kharash, waxaadna aragtaa dashboard iyo warbixin sannadle ah. Debt collection tracker.">
 <style>
 :root{--bg:#f4f6f5;--card:#fff;--ink:#14211d;--mut:#5d6b66;--line:#dde4e1;--pri:#0f6b52;--priink:#fff;--bad:#b3362b;--warn:#8a5a00}
@@ -45,20 +46,38 @@ dialog::backdrop{background:#0008}
 #note{padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);color:var(--warn)}#note:empty{display:none}
 .debt{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:6px}
 @media(max-width:560px){.debt{grid-template-columns:1fr 1fr}}
+:root{--bg:#f3f5f9;--card:#fff;--ink:#0b2447;--mut:#5b6880;--line:#dfe4ee;--pri:#0b7a45;--priink:#fff;--bad:#b3362b;--warn:#8a5a00;--gold:#c29434;--navy:#0b2447}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold)}
+header h1{display:flex;align-items:center;gap:10px}header h1 img{width:40px;height:40px;border-radius:9px;background:#fff}
+header button{background:transparent;color:#fff;border-color:#ffffff55}header nav button{color:#c3cde0;border-color:transparent}header nav button.on{color:#fff;border-color:var(--gold)}
+header #inst{background:var(--gold);color:#0b2447;border-color:var(--gold);font-weight:600}
+.badge{background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:5px}
+h2{border-left:4px solid var(--gold);padding-left:9px}
+.card{border-radius:14px;box-shadow:0 2px 8px #0b244712;border-top:3px solid var(--pri)}
+.cards .card:nth-child(3n+2){border-top-color:var(--navy)}.cards .card:nth-child(3n){border-top-color:var(--gold)}
+.tw{border-radius:14px;box-shadow:0 2px 8px #0b244712}th{background:#0b24470a}
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#0b2447,#0b5c46);color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:14px}
+.ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring b{width:90px;height:90px;border-radius:50%;background:#0b2447;display:grid;place-items:center;font-size:24px}
+.hero .big{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}.hero small{color:#cfd9ea;display:block}
+.logo{display:block;margin:28px auto 0;width:220px;max-width:70vw;border-radius:16px}
+a.btn{display:inline-block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:7px;padding:7px 12px;background:var(--card)}
+a.btn.wa{background:var(--pri);color:var(--priink);border-color:var(--pri)}
 </style>
 </head>
 <body>
-<header><div class="row" style="justify-content:space-between;align-items:center"><h1 id="co" style="margin:0">Badar Group</h1><span><button id="inst" data-act="install" hidden>Ku shub app ahaan</button> <button id="lock" data-act="lock" hidden>Ka bax</button></span></div><nav id="nav"></nav></header>
+<header><div class="row" style="justify-content:space-between;align-items:center"><h1 style="margin:0"><img src="icon-192.png" alt=""><span id="co">Badar Group</span></h1><span><button id="inst" data-act="install">Install app</button> <button id="lock" data-act="lock" hidden>Sign out</button></span></div><nav id="nav"></nav></header>
 <div id="note"></div>
 <main id="main"></main>
 <dialog id="dlg"></dialog>
 <script src="supabase.js"></script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
+<script src="extra.js"></script>
 <script>
 'use strict';
 const BR=['Bakhaarka Raashinka Gabiley','Bakhaarka Dhiska Gabiley','Bakhaarka Raashinka Hargeisa','Bakhaarka Dhiska Hargeisa','Construction Gabiley','Construction Hargeisa','Badar Fuel Station','Badar Aluminum','Badar Welding Shop'];
-const DEF={company:'Badar Group',currency:'$',target:200000,collectors:'',branches:BR.map((n,i)=>({id:'b'+(i+1),name:n,on:true}))};
+const DEF={company:'Badar Group',currency:'$',target:200000,collectors:'',staff:'',msg:'Asc {magac}. {shirkad} waxay kugu xasuusinaysaa deynta kaa maqan oo ah {lacag}. Fadlan nala soo xidhiidh. Mahadsanid.',branches:BR.map((n,i)=>({id:'b'+(i+1),name:n,on:true}))};
 let admin=false,role=null,me=null,idle,unwatch=null,timer,S=DEF,D=[],E=[],tab='dash',F={q:'',br:'',st:'',sel:'',year:new Date().getFullYear()};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -72,17 +91,18 @@ const opts=(list,sel)=>list.map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'s
 const brOpts=(sel,all)=>(all?`<option value="">${all}</option>`:'')+opts(S.branches.filter(b=>b.on||b.id===sel).map(b=>[b.id,b.name]),sel);
 
 function calc(x){
-  const total=sum(x.debts||[],d=>d.amount),paid=sum(x.payments||[],p=>p.amount),left=Math.round((total-paid)*100)/100;
+  const total=sum(x.debts||[],d=>d.amount),paid=sum((x.payments||[]).filter(p=>!isDis(p)),p=>p.amount),disc=sum((x.payments||[]).filter(isDis),p=>p.amount),left=Math.round((total-paid-disc)*100)/100;
   let exp=0;const m=num(x.months),s=x.start;
   if(s&&m>0&&s<=today()){const a=new Date(s),b=new Date(today());let el=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()-(b.getDate()<a.getDate()?1:0);exp=total*Math.min(1,Math.max(0,el)/m)}
-  const late=Math.max(0,Math.round((exp-paid)*100)/100);
+  const late=Math.max(0,Math.round((exp-paid-disc)*100)/100);
   const st=left<=0&&total>0?'done':(!s||!m)?'noplan':late>0.5?'late':'run';
-  return{total,paid,left,late,st,monthly:m>0?total/m:0};
+  return{total,paid,disc,left,late,st,monthly:m>0?total/m:0};
 }
 const ST={done:['Dhammaystiran','ok'],late:['Dib u dhac','bad'],run:['Socda','warn'],noplan:['Qorshe la’aan','mut']};
 const badge=s=>`<span class="${ST[s][1]}">${ST[s][0]}</span>`;
-const inBr=(x,b)=>{const t=sum((x.debts||[]).filter(d=>d.branch===b),d=>d.amount),p=sum((x.payments||[]).filter(d=>d.branch===b),d=>d.amount);return{t,p,l:Math.round((t-p)*100)/100}};
-const allPays=()=>D.flatMap(x=>(x.payments||[]).map(p=>({...p,who:x.name})));
+const inBr=(x,b)=>{const t=sum((x.debts||[]).filter(d=>d.branch===b),d=>d.amount),q=(x.payments||[]).filter(d=>d.branch===b),p=sum(q.filter(d=>!isDis(d)),d=>d.amount),d=sum(q.filter(isDis),d=>d.amount);return{t,p,d,l:Math.round((t-p-d)*100)/100}};
+const isDis=p=>p.method==='DIS';
+const allPays=()=>D.flatMap(x=>(x.payments||[]).filter(p=>!isDis(p)).map(p=>({...p,who:x.name})));
 const table=(head,rows,empty)=>rows.length?`<div class="tw"><table><thead><tr>${head.map(h=>h[0]==='#'?`<th class="n">${h.slice(1)}</th>`:`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<p class="mut">${empty||'Weli xog ma jirto.'}</p>`;
 const card=(t,v,sub,c)=>`<div class="card"><span>${t}</span><b class="${c||''}">${v}</b><span>${sub||''}</span></div>`;
 const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
@@ -90,21 +110,26 @@ const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
 
 const V={};
 V.dash=()=>{
-  const c=D.map(x=>({x,...calc(x)})),total=sum(c,r=>r.total),paid=sum(c,r=>r.paid),left=sum(c,r=>Math.max(0,r.left));
+  const c=D.map(x=>({x,...calc(x)})),total=sum(c,r=>r.total),paid=sum(c,r=>r.paid),disc=sum(c,r=>r.disc),left=sum(c,r=>Math.max(0,r.left));
   const month=today().slice(0,7),pm=sum(allPays().filter(p=>p.date.startsWith(month)),p=>p.amount),tm=num(S.target)/12;
+  const yr=sum(allPays().filter(p=>p.date.startsWith(month.slice(0,4))),p=>p.amount),yp=pct(yr,num(S.target));
   const ages=[['Wax ka yar 1 sano',0,1],['1–3 sano',1,3],['3–5 sano',3,5],['5 sano iyo ka badan',5,999],['Taariikh ma leh',-1,-1]].map(([n,a,b])=>{
     const l=[];D.forEach(x=>{const k=calc(x);if(k.total<=0||k.left<=0)return;(x.debts||[]).forEach(d=>{const y=d.date?(Date.now()-new Date(d.date))/31557600000:-1;if(a<0?!d.date:(d.date&&y>=a&&y<b))l.push(num(d.amount)*k.left/k.total)})});
     const v=sum(l,z=>z);return`<tr><td>${n}</td><td class="n">${money(v)}</td><td>${bar(pct(v,left))}</td></tr>`});
-  const late=c.filter(r=>r.st==='late').sort((a,b)=>b.late-a.late);
-  return`<div class="cards">
+  const late=c.filter(r=>r.st==='late').sort((a,b)=>b.late-a.late),due=reminders();
+  return`<div class="hero"><div class="ring" style="background:conic-gradient(var(--gold) ${yp*3.6}deg,#ffffff26 0)"><b>${yp}%</b></div>
+  <div><small>Haraaga maqan</small><div class="big">${money(left)}</div><small>Hadafka sannadkan: ${money(yr)} / ${money(S.target)}</small></div></div>
+  <div class="cards">
   ${card('Deynta guud',money(total),D.length+' deynbixiye')}
   ${card('La soo xereeyay',money(paid),pct(paid,total)+'% deynta guud','ok')}
-  ${card('Haraaga maqan',money(left),c.filter(r=>r.left>0).length+' qof ayaa leh')}
   ${card('Bishan la xereeyay',money(pm),'Hadafka bishii '+money(Math.round(tm)),pm<tm?'warn':'ok')}
   ${card('Dib u dhac',money(sum(late,r=>r.late)),late.length+' qof','bad')}
+  ${card('Discount (DIS)',money(disc),'lacag la cafiyay','warn')}
   ${card('Qorshe la’aan',c.filter(r=>r.st==='noplan').length,'aan lahayn muddo bixin','warn')}</div>
-  <h2>Laamaha</h2>${table(['Laanta','#Deynta','#La bixiyay','#Haraaga','Horumar'],S.branches.map(b=>{const l=D.map(x=>inBr(x,b.id)),t=sum(l,r=>r.t),p=sum(l,r=>r.p);return t||p?`<tr class="c" data-act="goBr" data-id="${esc(b.id)}"><td>${esc(b.name)}</td><td class="n">${money(t)}</td><td class="n">${money(p)}</td><td class="n">${money(t-p)}</td><td>${bar(pct(p,t))}</td></tr>`:''}).filter(Boolean))}
-  <h2>Da’da deynta maqan</h2>${table(['Da’da','#Lacagta','Saamiga'],D.length?ages:[])}
+  <h2>Xasuusin maanta</h2>${table(['Magaca','Telefoon','Ballanta','#Haraaga',''],due.slice(0,20).map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td>${esc(r.x.promise)}</td><td class="n">${money(r.left)}</td><td>Xasuusi →</td></tr>`),'Maanta ballan dhacday ma jirto.')}
+  ${due.length?'<p><button data-act="staff">Xasuusi shaqaalaha</button></p>':''}
+  <h2>Laamaha</h2>${table(['Laanta','#Deynta','#La bixiyay','#Haraaga','Horumar'],S.branches.map(b=>{const l=D.map(x=>inBr(x,b.id)),t=sum(l,r=>r.t),p=sum(l,r=>r.p),h=sum(l,r=>r.l);return t||p?`<tr class="c" data-act="goBr" data-id="${esc(b.id)}"><td>${esc(b.name)}</td><td class="n">${money(t)}</td><td class="n">${money(p)}</td><td class="n">${money(h)}</td><td>${bar(pct(p,t))}</td></tr>`:''}).filter(Boolean))}
+  <h2>Muddada deynta</h2>${table(['Muddada','#Lacagta','Saamiga'],D.length?ages:[])}
   <h2>Kuwa ugu dib u dhaca badan</h2>${table(['Magaca','Telefoon','#Dib u dhac','#Haraaga','Ballanta'],late.slice(0,15).map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="n bad">${money(r.late)}</td><td class="n">${money(r.left)}</td><td>${esc(r.x.promise||'—')}</td></tr>`),'Cidina dib uma dhicin.')}`;
 };
 
@@ -153,20 +178,22 @@ V.report=()=>{
   <h2>Laan kasta</h2>${table(['Laanta','#La xereeyay'],S.branches.map(b=>{const v=sum(P.filter(p=>p.branch===b.id),p=>p.amount);return v?`<tr><td>${esc(b.name)}</td><td class="n">${money(v)}</td></tr>`:''}).filter(Boolean))}`;
 };
 
-V.settings=()=>admin?`<form id="sf" class="card grid">
+V.settings=()=>languageBox()+(admin?`<form id="sf" class="card grid">
 <label>Magaca shirkadda<input name="company" value="${esc(S.company)}" required></label><label>Calaamadda lacagta<input name="currency" value="${esc(S.currency)}" required></label>
 <label>Hadafka sannadka<input name="target" type="number" min="0" value="${num(S.target)}"></label><label>Shaqaalaha ururiya (hakad u dhexeysii)<input name="collectors" value="${esc(S.collectors)}"></label>
+<label>Telefoonada shaqaalaha (Magac 063..., Magac 063...)<input name="staff" value="${esc(S.staff)}"></label><label style="grid-column:1/-1">Fariinta xasuusinta ({magac} {lacag} {shirkad})<textarea name="msg" rows="2">${esc(S.msg)}</textarea></label>
 <label>&nbsp;<button class="p" style="width:100%">Kaydi</button></label></form>
+<h2>Users iyo admin</h2><div id="users"><p class="mut">Sug…</p></div>
 <h2>Laamaha</h2>${table(['Magaca','Xaalad',''],S.branches.map(b=>`<tr><td><input data-bn="${esc(b.id)}" value="${esc(b.name)}" style="min-width:220px"></td><td>${b.on?'Furan':'Xiran'}</td><td><button data-act="brSave" data-id="${esc(b.id)}">Kaydi magaca</button> <button data-act="brToggle" data-id="${esc(b.id)}">${b.on?'Xir':'Fur'}</button></td></tr>`))}
 <div class="row" style="margin-top:8px"><div class="grow"><input id="newbr" placeholder="Magaca laanta cusub"></div><button data-act="brAdd">+ Ku dar laan</button></div>
-<h2>Nuqul kayd ah (backup)</h2><p class="mut">Toddobaad kasta hal mar soo deji, meel ammaan ah dhig.</p><div class="row"><button class="p" data-act="backup">Soo deji backup</button><label>Ka soo celi backup<input type="file" id="restore" accept=".json"></label></div>`:`<p>Settings-ka waxa beddeli kara admin-ka oo keliya.</p>`;
+<h2>Nuqul kayd ah (backup)</h2><p class="mut">Toddobaad kasta hal mar soo deji, meel ammaan ah dhig.</p><div class="row"><button class="p" data-act="backup">Soo deji backup</button><label>Ka soo celi backup<input type="file" id="restore" accept=".json"></label></div>`:'');
 
 const TABS={dash:'Dashboard',debtors:'Deynbixiyeyaal',branches:'Laamaha',expenses:'Kharashaad',report:'Warbixin sannadle',settings:'Settings'};
-const allowed=()=>Object.keys(TABS).filter(k=>admin||['dash','debtors','branches'].includes(k));
+const allowed=()=>Object.keys(TABS).filter(k=>admin||['dash','debtors','branches','settings'].includes(k));
 function lockScreen(){
   if(cloud.error)return`<p class="bad">${esc(cloud.error)}</p>`;
   if(me)return`<p>${role==='pending'?'Akoonkan weli lama ogolaan. La xidhiidh admin-ka.':'Xogta waa la soo rarayaa…'}</p><button data-act="lock">Ka bax</button>`;
-  return`<form id="login" class="card" style="max-width:340px;margin:40px auto"><label style="margin-bottom:8px">Email<input name="email" type="email" autocomplete="username" required></label><label style="margin-bottom:8px">Password<input name="password" type="password" autocomplete="current-password" required></label><p id="lerr" class="bad"></p><button class="p">Gal</button></form>`;
+  return`<img class="logo" src="logo.png" alt="Badar Xisaabiye"><form id="login" class="card" style="max-width:340px;margin:40px auto"><label style="margin-bottom:8px">Email<input name="email" type="email" autocomplete="username" required></label><label style="margin-bottom:8px">Password<input name="password" type="password" autocomplete="current-password" required></label><p id="lerr" class="bad"></p><button class="p">Sign in</button></form>`;
 }
 function clear(){role=null;admin=false;me=null;D=[];E=[];S=DEF;tab='dash';F.q=F.br=F.st=F.sel='';if(unwatch)unwatch();unwatch=null;dlg.close();dlg.innerHTML='';render()}
 async function lock(){await cloud.signOut();clear()}
@@ -180,6 +207,8 @@ function render(){
   if(!allowed().includes(tab))tab='dash';
   $('#nav').innerHTML=allowed().map(k=>[k,TABS[k]]).map(([k,v])=>`<button class="${k===tab?'on':''}" data-act="tab" data-id="${k}">${v}</button>`).join('');
   $('#main').innerHTML=V[tab]();
+  if(tab==='settings'&&admin)showUsers();
+  const n=reminders().length;if(n)$('#nav [data-id=dash]').insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`);
 }
 // Do not wipe a field that the person is typing in when shared data changes.
 function refresh(){const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){if($('#list'))$('#list').innerHTML=debtorRows();return}render()}
@@ -213,9 +242,10 @@ function view(id){
   const where=[...new Set((x.debts||[]).map(d=>d.branch))];
   open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${badge(k.st)}</h2><button data-act="close">Xir</button></div>
   <p>Tel: ${esc(x.phone||'—')}<br>Damiin: ${esc(x.gname||'—')} ${esc(x.gphone)}<br>Bilow: ${esc(x.start||'—')} · ${num(x.months)||'—'} bilood · qiyaastii ${money(Math.round(k.monthly))} bishii${x.note?'<br>Memo: '+esc(x.note):''}</p>
-  <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Haraaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
+  <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Discount (DIS)',money(k.disc))}${card('Haraaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
+  ${k.left>0?remindButtons(x,k):''}
   <h2>Meelaha lagu leeyahay</h2>${table(['Laanta','#Deynta','#La bixiyay','#Haraaga'],where.map(b=>{const r=inBr(x,b);return`<tr><td>${esc(bname(b))}</td><td class="n">${money(r.t)}</td><td class="n">${money(r.p)}</td><td class="n">${money(r.l)}</td></tr>`}))}
-  <h2>Lacag bixin cusub</h2><form id="pf" data-id="${esc(x.id)}" class="grid"><label>Laanta<select name="branch">${opts(where.map(b=>[b,bname(b)]),where.find(b=>inBr(x,b).l>0))}</select></label><label>Lacagta<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Taariikhda<input name="date" type="date" value="${today()}" max="${today()}" required></label><label>Habka<select name="method">${opts(['Cash','Zaad','e-Dahab','Bangi'].map(v=>[v,v]),'Cash')}</select></label><label>Qofka ururiyay<input name="by" list="who"><datalist id="who">${who.map(w=>`<option value="${esc(w)}">`).join('')}</datalist></label><label>&nbsp;<button class="p" style="width:100%">Kaydi bixinta</button></label></form><p id="perr" class="bad"></p>
+  <h2>Lacag bixin cusub</h2>${admin?'<p class="mut">Discount: Habka ka dooro DIS. Lacag lama xereeyo, haraaga ayaa yaraada.</p>':''}<form id="pf" data-id="${esc(x.id)}" class="grid"><label>Laanta<select name="branch">${opts(where.map(b=>[b,bname(b)]),where.find(b=>inBr(x,b).l>0))}</select></label><label>Lacagta<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Taariikhda<input name="date" type="date" value="${today()}" max="${today()}" required></label><label>Habka<select name="method">${opts(['Cash','Zaad','e-Dahab','Bangi',...(admin?['DIS']:[])].map(v=>[v,v]),'Cash')}</select></label><label>Qofka ururiyay<input name="by" list="who"><datalist id="who">${who.map(w=>`<option value="${esc(w)}">`).join('')}</datalist></label><label>&nbsp;<button class="p" style="width:100%">Kaydi bixinta</button></label></form><p id="perr" class="bad"></p>
   <h2>Taariikhda bixinta</h2>${table(['Taariikh','Laanta','#Lacag','Habka','Ururiye',''],(x.payments||[]).map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(bname(p.branch))}</td><td class="n">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.by)}</td><td>${admin?`<button class="d" data-act="delPay" data-id="${esc(p.id)}">Tirtir</button>`:''}</td></tr>`))}
   <h2>La socodka</h2><form id="nf" data-id="${esc(x.id)}" class="grid"><label>Maxaa la isla gartay?<input name="text" required></label><label>Taariikhda ballanta<input name="promise" type="date"></label><label>&nbsp;<button style="width:100%">Kaydi</button></label></form>
   <ul>${(x.log||[]).slice().reverse().map(l=>`<li>${esc(l.date)}: ${esc(l.text)}</li>`).join('')}</ul>
@@ -256,7 +286,7 @@ function readImport(text){
 function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Hubaal? Mar kale riix';return false}
 const ADMIN_ONLY=['delD','delPay','delExp','brSave','brToggle','brAdd','brCsv','repCsv','backup','csvOpen','tpl','doImport'];
 const act={
-  lock,
+  lock,install:installApp,staff:staffDialog,remind:logReminder,copy:copyMsg,
   tab:(id)=>{tab=id;if(id==='branches')F.sel='';render()},
   goBr:(id)=>{tab='branches';F.sel=id;render()},
   view,edit:(id)=>editForm(D.find(d=>d.id===id)),close:()=>dlg.close(),
@@ -277,7 +307,7 @@ const act={
 };
 document.addEventListener('invalid',e=>{if(e.target.pattern)e.target.setCustomValidity('Geli 6 lambar oo keliya (0-9).')},true);
 document.addEventListener('input',e=>{if(e.target.pattern)e.target.setCustomValidity('')},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&act[b.dataset.act]&&(me||role)&&(admin||!ADMIN_ONLY.includes(b.dataset.act))&&(admin||b.dataset.act!=='edit'||!b.dataset.id))act[b.dataset.act](b.dataset.id,b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&act[b.dataset.act]&&(me||role||b.dataset.act==='install')&&(admin||!ADMIN_ONLY.includes(b.dataset.act))&&(admin||b.dataset.act!=='edit'||!b.dataset.id))act[b.dataset.act](b.dataset.id,b)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){F.q=e.target.value;$('#list').innerHTML=debtorRows()}});
 document.addEventListener('change',async e=>{
   const t=e.target;
@@ -289,6 +319,8 @@ document.addEventListener('change',async e=>{
   if(t.id==='restore'&&admin&&t.files[0]){let j;try{j=JSON.parse(await t.files[0].text());if(!Array.isArray(j.debtors)||!Array.isArray(j.expenses))throw 0}catch{return note('Faylkani backup sax ah maaha.')}
     note('Backup-ka ayaa la soo celinayaa…');
     if(await save(()=>cloud.restore(j)))note('Backup-ka waa la soo celiyay.')}
+  if(t.id==='lang')setLang(t.value);
+  if(t.dataset.role&&admin){await save(()=>cloud.setRole(t.dataset.role,t.value));showUsers()}
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=f.querySelector('button:not([type=button])');

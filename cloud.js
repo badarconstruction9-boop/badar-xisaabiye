@@ -34,6 +34,8 @@ window.cloud={
   async addExpense(id,data){ok(await sb.from('expenses').insert({id,data}))},
   async delExpense(id){changed(await sb.from('expenses').delete().eq('id',id).select('id'))},
   async saveSettings(data){ok(await sb.from('settings').upsert({id:1,data}))},
+  async users(){return ok(await sb.rpc('list_users'))},
+  async setRole(target,new_role){ok(await sb.rpc('set_role',{target,new_role}))},
   // Soo celin: waxa jira lama beddelo, waxa maqan oo keliya ayaa lagu darayaa.
   async restore(j){
     const put=async(t,rows)=>{for(let i=0;i<rows.length;i+=200)ok(await sb.from(t).upsert(rows.slice(i,i+200),{onConflict:'id',ignoreDuplicates:true}))};
@@ -45,5 +47,5 @@ window.cloud={
   }
 };
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=document.getElementById('inst');b.hidden=false;b.onclick=()=>{e.prompt();b.hidden=true}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.installPrompt=e});
 })();
