@@ -66,6 +66,20 @@ a.btn.wa{background:var(--pri);color:var(--priink);border-color:var(--pri)}
 header .row{flex-wrap:nowrap}header h1{font-size:16px;min-width:0}header h1 img{flex:none}header button{padding:6px 9px;white-space:nowrap}header .row>span{flex:none}
 .msg{display:block;width:100%;text-align:left;margin-bottom:8px}
 @media(max-width:480px){#co{display:none}header{padding-left:10px;padding-right:10px}}
+#paper{display:none}
+@media print{
+:root,:root[data-theme]{--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#bbb}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body>*{display:none!important}body>#paper{display:block!important}
+body{background:#fff;font-size:12px}
+#paper button,#paper form,#paper input,#paper select,#paper .row{display:none!important}
+#paper .tw{overflow:visible;box-shadow:none}#paper th,#paper td{white-space:normal;padding:5px 6px}
+#paper tr,#paper .card{break-inside:avoid}#paper .card{box-shadow:none}#paper .card b{font-size:16px}
+#paper .hero{background:none;color:#000;border:1px solid #bbb}#paper .hero small{color:#333}#paper .ring{display:none}
+.phead{display:flex;gap:12px;align-items:center;border-bottom:2px solid #0b2447;margin-bottom:12px;padding-bottom:8px}.phead img{width:56px}
+.sign{display:flex;gap:30px;margin-top:40px}.sign div{flex:1;border-top:1px solid #000;padding-top:5px}
+@page{margin:12mm}
+}
 </style>
 </head>
 <body>
@@ -73,6 +87,7 @@ header .row{flex-wrap:nowrap}header h1{font-size:16px;min-width:0}header h1 img{
 <div id="note"></div>
 <main id="main"></main>
 <dialog id="dlg"></dialog>
+<div id="paper"></div>
 <script src="supabase.js"></script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
@@ -210,7 +225,7 @@ function render(){
   if(!ok){$('#nav').innerHTML='';$('#main').innerHTML=lockScreen();return}
   if(!allowed().includes(tab))tab='dash';
   $('#nav').innerHTML=allowed().map(k=>[k,TABS[k]]).map(([k,v])=>`<button class="${k===tab?'on':''}" data-act="tab" data-id="${k}">${v}</button>`).join('');
-  $('#main').innerHTML=V[tab]();
+  $('#main').innerHTML=(tab==='settings'?'':'<p style="text-align:right;margin:0 0 8px"><button data-act="print">🖨 Print</button></p>')+V[tab]();
   if(tab==='settings'&&admin)showUsers();
   const n=reminders().length;if(n)$('#nav [data-id=dash]').insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`);
 }
@@ -244,7 +259,7 @@ function view(id){
   const x=D.find(d=>d.id===id);if(!x)return dlg.close();
   const k=calc(x),who=String(S.collectors).split(',').map(s=>s.trim()).filter(Boolean);
   const where=[...new Set((x.debts||[]).map(d=>d.branch))];
-  open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${badge(k.st)}</h2><button data-act="close">Xir</button></div>
+  open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${badge(k.st)}</h2><span><button data-act="printD" data-id="${esc(x.id)}">🖨 Print</button> <button data-act="close">Xir</button></span></div>
   <p>Tel: ${esc(x.phone||'—')}<br>Damiin: ${esc(x.gname||'—')} ${esc(x.gphone)}<br>Bilow: ${esc(x.start||'—')} · ${num(x.months)||'—'} bilood · qiyaastii ${money(Math.round(k.monthly))} bishii${x.note?'<br>Memo: '+esc(x.note):''}</p>
   <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Discount (DIS)',money(k.disc))}${card('Haraaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
   ${k.left>0?remindButtons(x,k):''}
@@ -290,7 +305,7 @@ function readImport(text){
 function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Hubaal? Mar kale riix';return false}
 const ADMIN_ONLY=['delD','delPay','delExp','brSave','brToggle','brAdd','brCsv','repCsv','backup','csvOpen','tpl','doImport'];
 const act={
-  lock,install:installApp,staff:staffDialog,remind:logReminder,inbox:openInbox,allow:allowNotify,copy:copyMsg,
+  lock,install:installApp,staff:staffDialog,remind:logReminder,print:printTab,printD:printDebtor,inbox:openInbox,allow:allowNotify,copy:copyMsg,
   tab:(id)=>{tab=id;if(id==='branches')F.sel='';render()},
   goBr:(id)=>{tab='branches';F.sel=id;render()},
   view,edit:(id)=>editForm(D.find(d=>d.id===id)),close:()=>dlg.close(),
