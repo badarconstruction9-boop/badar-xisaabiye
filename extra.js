@@ -3,8 +3,16 @@ let LANG='so';try{LANG=localStorage.getItem('badar-lang')||'so'}catch{}
 function setLang(v){try{localStorage.setItem('badar-lang',v)}catch{}location.reload()}
 const languageBox=()=>`<h2>Language / Luqadda</h2><p><select id="lang" style="width:auto"><option value="so" ${LANG==='so'?'selected':''}>Soomaali</option><option value="en" ${LANG==='en'?'selected':''}>English</option></select></p>`;
 
+// Clear: fariinta oo keliya ayaa la qariyaa (dhammaan qalabka); deynta waxba iskama beddelaan.
+const CLR='Fariin la nadiifiyay: ';
+async function clearMsgs(list){
+  try{for(const r of list)await cloud.addNote(r.x.id,{id:uid(),date:today(),text:CLR+r.x.promise,promise:null})}catch(e){fail(e)}
+  await reload();render();openInbox();
+}
+function clearOne(id,el){el.disabled=true;clearMsgs(reminders().filter(r=>r.x.id===id))}
+function clearAll(_,el){if(!sure(el))return;el.disabled=true;clearMsgs(reminders())}
 function reminders(){
-  return D.map(x=>({x,...calc(x)})).filter(r=>r.left>0&&r.x.promise&&r.x.promise<=today()&&!(r.x.payments||[]).some(p=>p.date>=r.x.promise)).sort((a,b)=>a.x.promise.localeCompare(b.x.promise));
+  return D.map(x=>({x,...calc(x)})).filter(r=>r.left>0&&r.x.promise&&r.x.promise<=today()&&!(r.x.payments||[]).some(p=>p.date>=r.x.promise)&&!(r.x.log||[]).some(l=>l.text===CLR+r.x.promise)).sort((a,b)=>a.x.promise.localeCompare(b.x.promise));
 }
 const intl=p=>{let d=String(p||'').replace(/\D/g,'').replace(/^00/,'');if(d.startsWith('0'))d='252'+d.slice(1);else if(d.length&&d.length<=9&&!d.startsWith('252'))d='252'+d;return d.length>=10?d:''};
 const fill=(x,k)=>String(S.msg).replace(/\{magac\}/g,x.name).replace(/\{lacag\}/g,S.currency+k.left.toLocaleString('en-US')).replace(/\{shirkad\}/g,S.company);
@@ -51,7 +59,8 @@ async function notify(n){
 function openInbox(){
   const list=reminders(),can='Notification'in window;
   open(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Fariimaha</h2><button data-act="close">Xir</button></div>
-  ${list.map(r=>`<button class="msg" data-act="view" data-id="${esc(r.x.id)}"><b>${esc(r.x.name)}</b> · ${money(r.left)}<br><span class="mut">Ballantii way gaadhay: ${esc(r.x.promise)}</span></button>`).join('')||'<p>Fariin cusub ma jirto.</p>'}
+  ${list.map(r=>`<div class="mrow"><button class="msg" data-act="view" data-id="${esc(r.x.id)}"><b>${esc(r.x.name)}</b> · ${money(r.left)}<br><span class="mut">Ballantii way gaadhay: ${esc(r.x.promise)}</span></button><button data-act="clear" data-id="${esc(r.x.id)}">Clear</button></div>`).join('')||'<p>Fariin cusub ma jirto.</p>'}
+  ${admin&&list.length>1?'<p><button class="d" data-act="clearAll">Clear all</button></p>':''}
   ${can&&Notification.permission==='default'?'<p><button class="p" data-act="allow">Notification-ka fur</button></p>':''}
   ${can&&Notification.permission==='denied'?'<p class="mut">Notification-ka waa la xidhay. Ka fur settings-ka browser-ka.</p>':''}`);
 }

@@ -64,7 +64,7 @@ h2{border-left:4px solid var(--gold);padding-left:9px}
 a.btn{display:inline-block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:7px;padding:7px 12px;background:var(--card)}
 a.btn.wa{background:var(--pri);color:var(--priink);border-color:var(--pri)}
 header .row{flex-wrap:nowrap}header h1{font-size:16px;min-width:0}header h1 img{flex:none}header button{padding:6px 9px;white-space:nowrap}header .row>span{flex:none}
-.msg{display:block;width:100%;text-align:left;margin-bottom:8px}
+.mrow{display:flex;gap:8px;margin-bottom:8px}.msg{flex:1;text-align:left;min-width:0}
 @media(max-width:480px){#co{display:none}header{padding-left:10px;padding-right:10px}}
 #paper{display:none}
 @media print{
@@ -304,9 +304,9 @@ function readImport(text){
 
 // A destructive button must be pressed twice.
 function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Hubaal? Mar kale riix';return false}
-const ADMIN_ONLY=['delD','delPay','delExp','brSave','brToggle','brAdd','brCsv','repCsv','backup','csvOpen','tpl','doImport'];
+const ADMIN_ONLY=['delD','delPay','delExp','brSave','brToggle','brAdd','brCsv','repCsv','backup','csvOpen','tpl','doImport','clearAll'];
 const act={
-  lock,install:installApp,staff:staffDialog,remind:logReminder,print:printTab,printD:printDebtor,inbox:openInbox,allow:allowNotify,copy:copyMsg,
+  lock,install:installApp,staff:staffDialog,remind:logReminder,clear:clearOne,clearAll:clearAll,print:printTab,printD:printDebtor,inbox:openInbox,allow:allowNotify,copy:copyMsg,
   tab:(id)=>{tab=id;if(id==='branches')F.sel='';render()},
   goBr:(id)=>{tab='branches';F.sel=id;render()},
   view,edit:(id)=>editForm(D.find(d=>d.id===id)),close:()=>dlg.close(),
