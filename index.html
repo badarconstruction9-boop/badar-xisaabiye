@@ -66,6 +66,15 @@ a.btn.wa{background:var(--pri);color:var(--priink);border-color:var(--pri)}
 header .row{flex-wrap:nowrap}header h1{font-size:16px;min-width:0}header h1 img{flex:none}header button{padding:6px 9px;white-space:nowrap}header .row>span{flex:none}
 .mrow{display:flex;gap:8px;margin-bottom:8px}.msg{flex:1;text-align:left;min-width:0}
 @media(max-width:480px){#co{display:none}header{padding-left:10px;padding-right:10px}}
+.prev{background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.contract{position:relative;border:5px double #000;padding:18px 24px;color:#000;background:#fff;font:700 14px/1.6 'Bookman Old Style',Bookman,Georgia,serif}
+.contract p{margin:8px 0}.contract .ind{padding-left:24px}.contract .cdate{text-align:right;margin:0}
+.contract .navy{color:#002060}.contract u{color:#002060}.chead{display:flex;align-items:center;gap:10px;text-align:center}.chead>div{flex:1}.chead img{width:92px;height:92px;object-fit:contain}
+.chead h1{margin:0;font:800 34px/1.1 system-ui,sans-serif;color:#002060}.chead h1 span{color:#000}.chead h3{margin:8px 0 0;font-size:16px}
+.wm{position:absolute;left:50%;width:210px;transform:translateX(-50%);opacity:.1;pointer-events:none}.w1{top:17%}.w2{top:47%}
+.sigs{display:flex;gap:28px;margin-top:14px}.sigs>div{flex:1}.line{border-top:1px solid #000;margin-top:56px;font-size:12px}
+.pay{margin:26px auto 0;max-width:360px;text-align:center;background:#c55a11;color:#fff;border-radius:16px;padding:9px;font:700 16px/1.7 system-ui,sans-serif;box-shadow:5px 5px 10px #0004}.pay u{color:#fff}
+@media(max-width:560px){.chead img{width:52px;height:52px}.chead h1{font-size:20px}.sigs{flex-direction:column;gap:6px}}
 #paper{display:none}
 @media print{
 :root,:root[data-theme]{--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#bbb}
@@ -92,10 +101,11 @@ body{background:#fff;font-size:12px}
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <script src="extra.js"></script>
+<script src="heshiis.js"></script>
 <script>
 'use strict';
 const BR=['Bakhaarka Raashinka Gabiley','Bakhaarka Dhiska Gabiley','Bakhaarka Raashinka Hargeisa','Bakhaarka Dhiska Hargeisa','Construction Gabiley','Construction Hargeisa','Badar Fuel Station','Badar Aluminum','Badar Welding Shop'];
-const DEF={company:'Badar Group',currency:'$',target:200000,collectors:'',staff:'',msg:'Asc {magac}. {shirkad} waxay kugu xasuusinaysaa deynta kaa maqan oo ah {lacag}. Fadlan nala soo xidhiidh. Mahadsanid.',branches:BR.map((n,i)=>({id:'b'+(i+1),name:n,on:true}))};
+const DEF={company:'Badar Group',currency:'$',target:200000,collectors:'',staff:'',sub:'BADAR GENERAL TRADING CO.',rep:'',repTel:'',zaad:'',edahab:'',msg:'Asc {magac}. {shirkad} waxay kugu xasuusinaysaa deynta kaa maqan oo ah {lacag}. Fadlan nala soo xidhiidh. Mahadsanid.',branches:BR.map((n,i)=>({id:'b'+(i+1),name:n,on:true}))};
 let admin=false,role=null,me=null,idle,unwatch=null,timer,S=DEF,D=[],E=[],tab='dash',F={q:'',br:'',st:'',sel:'',year:new Date().getFullYear()};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -158,7 +168,7 @@ function filtered(){
 function debtorRows(){
   return table(['Magaca','Telefoon','Laamaha','#Deynta','#La bixiyay','#Haraaga','Xaalad'],filtered().map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="w">${[...new Set((r.x.debts||[]).map(d=>bname(d.branch)))].map(esc).join(', ')}</td><td class="n">${money(r.total)}</td><td class="n">${money(r.paid)}</td><td class="n">${money(r.left)}</td><td>${badge(r.st)}</td></tr>`),'Deynbixiye lama helin. Ku bilow “Diiwaangeli” ama “Ka soo geli CSV”.');
 }
-V.debtors=()=>`<div class="row"><button class="p" data-act="edit">+ Diiwaangeli deynbixiye</button>${admin?'<button data-act="csvOpen">Ka soo geli CSV</button>':''}</div>
+V.debtors=()=>`<div class="row"><button class="p" data-act="edit">+ Diiwaangeli deynbixiye</button><button data-act="hform">📄 Heshiis cusub</button>${admin?'<button data-act="csvOpen">Ka soo geli CSV</button>':''}</div>
 <div class="row"><div class="grow"><input id="q" placeholder="Raadi magac ama telefoon" value="${esc(F.q)}"></div><select id="fbr">${brOpts(F.br,'Dhammaan laamaha')}</select><select id="fst"><option value="">Dhammaan xaaladaha</option>${opts(Object.entries(ST).map(([k,v])=>[k,v[0]]),F.st)}</select></div><div id="list">${debtorRows()}</div>`;
 
 V.branches=()=>{
@@ -199,7 +209,8 @@ V.report=()=>{
 V.settings=()=>languageBox()+(admin?`<form id="sf" class="card grid">
 <label>Magaca shirkadda<input name="company" value="${esc(S.company)}" required></label><label>Calaamadda lacagta<input name="currency" value="${esc(S.currency)}" required></label>
 <label>Hadafka sannadka<input name="target" type="number" min="0" value="${num(S.target)}"></label><label>Shaqaalaha ururiya (hakad u dhexeysii)<input name="collectors" value="${esc(S.collectors)}"></label>
-<label>Telefoonada shaqaalaha (Magac 063..., Magac 063...)<input name="staff" value="${esc(S.staff)}"></label><label style="grid-column:1/-1">Fariinta xasuusinta ({magac} {lacag} {shirkad})<textarea name="msg" rows="2">${esc(S.msg)}</textarea></label>
+<label>Telefoonada shaqaalaha (Magac 063..., Magac 063...)<input name="staff" value="${esc(S.staff)}"></label><label>Heshiiska: cinwaanka labaad<input name="sub" value="${esc(S.sub)}"></label><label>Masuulka saxeexa<input name="rep" value="${esc(S.rep)}"></label><label>Telefoonka masuulka<input name="repTel" value="${esc(S.repTel)}"></label><label>Zaad-ka lacagta<input name="zaad" value="${esc(S.zaad)}"></label><label>e-Dahab-ka lacagta<input name="edahab" value="${esc(S.edahab)}"></label>
+<label style="grid-column:1/-1">Fariinta xasuusinta ({magac} {lacag} {shirkad})<textarea name="msg" rows="2">${esc(S.msg)}</textarea></label>
 <label>&nbsp;<button class="p" style="width:100%">Kaydi</button></label></form>
 <h2>Users iyo admin</h2><div id="users"><p class="mut">Sug…</p></div>
 <h2>Laamaha</h2>${table(['Magaca','Xaalad',''],S.branches.map(b=>`<tr><td><input data-bn="${esc(b.id)}" value="${esc(b.name)}" style="min-width:220px"></td><td>${b.on?'Furan':'Xiran'}</td><td><button data-act="brSave" data-id="${esc(b.id)}">Kaydi magaca</button> <button data-act="brToggle" data-id="${esc(b.id)}">${b.on?'Xir':'Fur'}</button></td></tr>`))}
@@ -259,7 +270,7 @@ function view(id){
   const x=D.find(d=>d.id===id);if(!x)return dlg.close();
   const k=calc(x),who=String(S.collectors).split(',').map(s=>s.trim()).filter(Boolean);
   const where=[...new Set((x.debts||[]).map(d=>d.branch))];
-  open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${badge(k.st)}</h2><span><button data-act="printD" data-id="${esc(x.id)}">🖨 Print</button> <button data-act="close">Xir</button></span></div>
+  open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${badge(k.st)}</h2><span><button data-act="hform" data-id="${esc(x.id)}">📄 Heshiis</button> <button data-act="printD" data-id="${esc(x.id)}">🖨 Print</button> <button data-act="close">Xir</button></span></div>
   <p>Tel: ${esc(x.phone||'—')}<br>Damiin: ${esc(x.gname||'—')} ${esc(x.gphone)}<br>Bilow: ${esc(x.start||'—')} · ${num(x.months)||'—'} bilood · qiyaastii ${money(Math.round(k.monthly))} bishii${x.note?'<br>Memo: '+esc(x.note):''}</p>
   <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Discount (DIS)',money(k.disc))}${card('Haraaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
   ${k.left>0?remindButtons(x,k):''}
@@ -306,7 +317,7 @@ function readImport(text){
 function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Hubaal? Mar kale riix';return false}
 const ADMIN_ONLY=['delD','delPay','delExp','brSave','brToggle','brAdd','brCsv','repCsv','backup','csvOpen','tpl','doImport','clearAll'];
 const act={
-  lock,install:installApp,staff:staffDialog,remind:logReminder,clear:clearOne,clearAll:clearAll,print:printTab,printD:printDebtor,inbox:openInbox,allow:allowNotify,copy:copyMsg,
+  lock,install:installApp,staff:staffDialog,remind:logReminder,hform:contractForm,hprint:printContract,clear:clearOne,clearAll:clearAll,print:printTab,printD:printDebtor,inbox:openInbox,allow:allowNotify,copy:copyMsg,
   tab:(id)=>{tab=id;if(id==='branches')F.sel='';render()},
   goBr:(id)=>{tab='branches';F.sel=id;render()},
   view,edit:(id)=>editForm(D.find(d=>d.id===id)),close:()=>dlg.close(),
