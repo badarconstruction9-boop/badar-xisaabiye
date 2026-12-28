@@ -35,7 +35,8 @@ function contractForm(id){
   ${f('date','Taariikhda warqadda',today(),'type="date" required')}
   ${f('name','Magaca deynsanaha',x?x.name:'','required')}
   ${f('phone','Telefoonka',x?x.phone:'')}
-  ${f('branch','Laanta lagu leeyahay',branch,'required')}
+  ${x?'':`<label>Laanta diiwaanka<select name="bid">${brOpts((S.branches.find(b=>b.on)||{}).id)}</select></label>`}
+  ${f('branch','Laanta lagu leeyahay',x?branch:(S.branches.find(b=>b.on)||{}).name,'required')}
   ${f('amount','Lacagta ($)',amount,'type="number" min="1" step="0.01" required')}
   ${f('months','Muddada (bilood)',x&&x.months?x.months:12,'type="number" min="1" max="120" required')}
   ${f('start','Bixintu waxay bilaabmaysaa',x&&x.start>=today()?x.start:nextFirst(),'type="date" required')}
@@ -46,6 +47,8 @@ function contractForm(id){
   <label style="grid-column:1/-1">Lacagta qoraal ahaan (iskeed ayaa loo buuxiyaa)<input name="words"></label>
   </form>
   ${x&&admin?'<p><label style="color:var(--ink)"><input type="checkbox" id="hupd" checked style="width:auto"> Diiwaanka deynbixiyaha ku cusboonaysii muddada iyo taariikhda bilowga</label></p>':''}
+  ${x?'':'<p><label style="color:var(--ink)"><input type="checkbox" id="hadd" checked style="width:auto"> Ku dar deynbixiyeyaasha (ka saar haddii ay tijaabo tahay)</label></p>'}
+  <p id="herr" class="bad"></p>
   <p class="row"><button class="p" data-act="hprint">🖨 Daabac heshiiska</button></p><div class="prev" id="hprev"></div>`);
   drawContract();
 }
@@ -75,11 +78,22 @@ function drawContract(target){
   if(!typedWords)f.words.value=num(f.amount.value)>0?amountWords(num(f.amount.value)):'';
   document.getElementById('hprev').innerHTML=contractHtml(vals());
 }
+document.addEventListener('change',e=>{if(e.target.name==='bid'&&e.target.closest('#hf')){document.getElementById('hf').branch.value=bname(e.target.value);drawContract(e.target)}});
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#hf'))drawContract(e.target)});
 document.addEventListener('submit',e=>{if(e.target.id==='hf')e.stopImmediatePropagation(),e.preventDefault()},true);
 async function printContract(){
   const f=document.getElementById('hf');if(!f.reportValidity())return;
-  const v=vals(),x=D.find(d=>d.id===f.dataset.id),upd=document.getElementById('hupd');
+  const v=vals(),upd=document.getElementById('hupd'),add=document.getElementById('hadd'),err=document.getElementById('herr');
+  let x=D.find(d=>d.id===f.dataset.id);err.textContent='';
+  if(!x&&add&&add.checked){
+    // Qof hore u jiray (telefoon ama magac) laba jeer lama diiwaangeliyo.
+    const nm=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+    const old=D.find(d=>(phoneKey(v.phone)&&phoneKey(d.phone)===phoneKey(v.phone))||nm(d.name)===nm(v.name));
+    if(old){err.textContent=old.name+' hore ayuu diiwaanka ugu jiray. Ka fur Deynbixiyeyaal oo halkaas ka daabac. Haddii ay deyn cusub tahay, marka hore ku dar "Wax ka beddel".';return}
+    x={id:uid(),name:v.name.trim(),phone:v.phone.trim(),gname:'',gphone:'',note:'',start:v.start,months:num(v.months),debts:[{id:uid(),branch:v.bid,amount:num(v.amount),date:v.date}],payments:[],log:[]};
+    if(!await save(()=>cloud.saveDebtor(x,true))){err.textContent='Lama diiwaangelin, heshiiskana lama daabicin.';return}
+    f.dataset.id=x.id;add.closest('p').remove();note('');
+  }
   const paper=document.getElementById('paper');paper.innerHTML=contractHtml(v);
   await Promise.all([...paper.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
   window.print();typedWords=false;

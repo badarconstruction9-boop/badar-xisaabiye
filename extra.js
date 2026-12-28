@@ -1,7 +1,8 @@
 // Luqad, xasuusin, install, users. Waxa loo adeegsadaa function-nada index.html.
 let LANG='so';try{LANG=localStorage.getItem('badar-lang')||'so'}catch{}
 function setLang(v){try{localStorage.setItem('badar-lang',v)}catch{}location.reload()}
-const languageBox=()=>`<h2>Language / Luqadda</h2><p><select id="lang" style="width:auto"><option value="so" ${LANG==='so'?'selected':''}>Soomaali</option><option value="en" ${LANG==='en'?'selected':''}>English</option></select></p>`;
+const VERSION='12';
+const languageBox=()=>`<p class="mut">Version ${VERSION}</p><h2>Language / Luqadda</h2><p><select id="lang" style="width:auto"><option value="so" ${LANG==='so'?'selected':''}>Soomaali</option><option value="en" ${LANG==='en'?'selected':''}>English</option></select></p>`;
 
 // Clear: fariinta oo keliya ayaa la qariyaa (dhammaan qalabka); deynta waxba iskama beddelaan.
 const CLR='Fariin la nadiifiyay: ';

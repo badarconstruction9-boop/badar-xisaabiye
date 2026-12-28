@@ -46,6 +46,16 @@ window.cloud={
     if(j.settings)await this.saveSettings(j.settings);
   }
 };
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+  const had=!!navigator.serviceWorker.controller;let waiting=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    const check=()=>r.update().catch(()=>{});
+    addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,600000);
+  });
+  // Nuqul cusub: dib u rar, laakiin ha jarin foom furan.
+  const apply=()=>{if(document.getElementById('dlg').open){waiting=true;return}location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)apply()});
+  addEventListener('DOMContentLoaded',()=>document.getElementById('dlg').addEventListener('close',()=>{if(waiting)location.reload()}));
+}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.installPrompt=e});
 })();
