@@ -90,7 +90,7 @@ async function printContract(){
     const nm=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
     const old=D.find(d=>(phoneKey(v.phone)&&phoneKey(d.phone)===phoneKey(v.phone))||nm(d.name)===nm(v.name));
     if(old){err.textContent=old.name+' hore ayuu diiwaanka ugu jiray. Ka fur Deynbixiyeyaal oo halkaas ka daabac. Haddii ay deyn cusub tahay, marka hore ku dar "Wax ka beddel".';return}
-    x={id:uid(),name:v.name.trim(),phone:v.phone.trim(),gname:'',gphone:'',note:'',start:v.start,months:num(v.months),debts:[{id:uid(),branch:v.bid,amount:num(v.amount),date:v.date}],payments:[],log:[]};
+    x={id:uid(),name:v.name.trim(),phone:v.phone.trim(),gname:'',gphone:'',note:'',start:v.start,months:num(v.months),planBase:num(v.amount),planDate:v.date,debts:[{id:uid(),branch:v.bid,amount:num(v.amount),date:v.date}],payments:[],log:[]};
     if(!await save(()=>cloud.saveDebtor(x,true))){err.textContent='Lama diiwaangelin, heshiiskana lama daabicin.';return}
     f.dataset.id=x.id;add.closest('p').remove();note('');
   }
@@ -100,7 +100,7 @@ async function printContract(){
   if(!x)return;
   // Diiwaanka: xusuus, iyo (admin) muddada iyo bilowga si "Dib u dhac" u saxnaado.
   try{
-    if(upd&&upd.checked){await cloud.saveDebtor({...x,start:v.start,months:num(v.months)},false)}
+    if(upd&&upd.checked){await cloud.saveDebtor({...x,start:v.start,months:num(v.months),planBase:num(v.amount),planDate:v.date},false)}
     await cloud.addNote(x.id,{id:uid(),date:today(),text:'Heshiis la daabacay: '+usd(num(v.amount))+', '+v.months+' bilood, bilow '+v.start,promise:null});
     await reload();
   }catch(e){fail(e)}
