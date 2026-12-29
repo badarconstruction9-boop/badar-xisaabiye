@@ -99,6 +99,8 @@ body{background:#fff;font-size:12px}
 tr.m-red td:first-child{box-shadow:inset 6px 0 #c62f24}tr.m-yellow td:first-child{box-shadow:inset 6px 0 #f4c430}tr.m-green td:first-child{box-shadow:inset 6px 0 #138a4b}
 tr.m-red{background:#c62f2414}tr.m-yellow{background:#f4c43024}tr.m-green{background:#138a4b14}
 .months{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.months button{flex:1 1 140px}.months .mb{font-size:15px;margin-right:6px}
+.gf[hidden]{display:none}
+@media print{#paper .contract.full{font-size:15px;line-height:1.55}#paper .contract.full p{margin:6px 0}#paper .contract.full .line{margin-top:44px}}
 </style>
 </head>
 <body>
@@ -131,9 +133,9 @@ const brOpts=(sel,all)=>(all?`<option value="">${all}</option>`:'')+opts(S.branc
 function calc(x){
   const total=sum(x.debts||[],d=>d.amount),paid=sum((x.payments||[]).filter(p=>!isDis(p)),p=>p.amount),disc=sum((x.payments||[]).filter(isDis),p=>p.amount),left=Math.round((total-paid-disc)*100)/100;
   // Qorshaha: heshiiska haddii uu jiro (lacagtiisa iyo wixii la bixiyay tan iyo maalintaas), haddii kale deynta oo dhan.
-  const planned=num(x.planBase)>0&&!!x.planDate,base=planned?num(x.planBase):total,m=Math.floor(num(x.months)),s=x.start;
+  const pm=num(x.planMonthly),planned=num(x.planBase)>0&&!!x.planDate,base=planned?num(x.planBase):total,m=Math.floor(num(x.months)),s=x.start;
   const got=sum((x.payments||[]).filter(p=>!planned||p.date>=x.planDate),p=>p.amount);
-  const due=k=>k<=0?0:k>=m?base:(plan(base,m).base||base/m)*k;
+  const due=k=>k<=0?0:k>=m?base:pm>0?Math.min(base,pm*k):(plan(base,m).base||base/m)*k;
   let exp=0,now=0;
   if(s&&m>0){const a=new Date(s),b=new Date(today()),diff=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();
     now=Math.max(0,diff+1);if(s<=today())exp=due(Math.max(0,diff-(b.getUTCDate()<a.getUTCDate()?1:0)))}
@@ -142,7 +144,7 @@ function calc(x){
   // Midabka bisha: cagaar = qaybtii ilaa bishan waa dhan tahay, jaalle = qayb, casaan = bishan waxba.
   const month=today().slice(0,7),thisMonth=sum((x.payments||[]).filter(p=>!isDis(p)&&p.date.startsWith(month)),p=>p.amount);
   const mon=left<=0&&total>0?'green':(!s||!m||!now)?'none':got>=due(now)-0.009?'green':thisMonth>0?'yellow':'red';
-  return{total,paid,disc,left,late,st,mon,monthly:m>0?base/m:0};
+  return{total,paid,disc,left,late,st,mon,monthly:pm>0?pm:m>0?base/m:0};
 }
 const MB={red:'Ma bixin',yellow:'Qayb',green:'Wuu bixiyay',none:'Aan la gaadhin'};
 const monBadge=k=>`<span class="mb mb-${k}">${MB[k]}</span>`;
@@ -173,7 +175,7 @@ V.dash=()=>{
   ${card('La soo xereeyay',money(paid),pct(paid,total)+'% deynta guud','ok')}
   ${card('Bishan la xereeyay',money(pm),'Hadafka bishii '+money(Math.round(tm)),pm<tm?'warn':'ok')}
   ${card('Dib u dhac',money(sum(late,r=>r.late)),late.length+' qof','bad')}
-  ${card('Discount (DIS)',money(disc),'lacag la cafiyay','warn')}
+  ${card('Discount (DIS)',money(disc),'lacag la cafiyay ama luntay','warn')}
   ${card('Qorshe la’aan',c.filter(r=>r.st==='noplan').length,'aan lahayn muddo bixin','warn')}</div>
   <h2>Xasuusin maanta</h2>${table(['Magaca','Telefoon','Ballanta','#Haraaga',''],due.slice(0,20).map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td>${esc(r.x.promise)}</td><td class="n">${money(r.left)}</td><td>Xasuusi →</td></tr>`),'Maanta ballan dhacday ma jirto.')}
   ${due.length?'<p><button data-act="staff">Xasuusi shaqaalaha</button></p>':''}
@@ -238,7 +240,7 @@ V.settings=()=>languageBox()+(admin?`<form id="sf" class="card grid">
 <div class="row" style="margin-top:8px"><div class="grow"><input id="newbr" placeholder="Magaca laanta cusub"></div><button data-act="brAdd">+ Ku dar laan</button></div>
 <h2>Nuqul kayd ah (backup)</h2><p class="mut">Toddobaad kasta hal mar soo deji, meel ammaan ah dhig.</p><div class="row"><button class="p" data-act="backup">Soo deji backup</button><label>Ka soo celi backup<input type="file" id="restore" accept=".json"></label></div>`:'');
 
-const TABS={dash:'Dashboard',debtors:'Deynbixiyeyaal',branches:'Laamaha',expenses:'Kharashaad',report:'Warbixin sannadle',settings:'Settings'};
+const TABS={dash:'Dashboard',debtors:'Deynbixiyeyaal',branches:'Laamaha',expenses:'Xisaabin',report:'Warbixin sannadle',settings:'Settings'};
 const allowed=()=>Object.keys(TABS).filter(k=>admin||['dash','debtors','branches','settings'].includes(k));
 function lockScreen(){
   if(cloud.error)return`<p class="bad">${esc(cloud.error)}</p>`;
@@ -282,7 +284,7 @@ function editForm(x){
   open(`<form id="df" data-id="${esc(n.id)}"><h2 style="margin-top:0">${x?'Wax ka beddel':'Deynbixiye cusub'}</h2><div class="grid">
   <label>Magaca<input name="name" value="${esc(n.name)}" required></label><label>Telefoonka<input name="phone" inputmode="tel" value="${esc(n.phone)}"></label>
   <label>Magaca damiinka<input name="gname" value="${esc(n.gname)}"></label><label>Telefoonka damiinka<input name="gphone" inputmode="tel" value="${esc(n.gphone)}"></label>
-  <label>Taariikhda uu bixinta bilaabayo<input name="start" type="date" value="${esc(n.start)}"></label><label>Muddada (bilood)<input name="months" type="number" min="1" max="120" value="${esc(n.months)}"></label></div>
+  <label>Taariikhda uu bixinta bilaabayo<input name="start" type="date" value="${esc(n.start)}"></label><label>Muddada (bilood)<input name="months" type="number" min="1" max="120" value="${esc(n.months)}"></label><label>Lacagta bishii (haddii uu sheego)<input name="planMonthly" type="number" min="0.01" step="0.01" value="${esc(n.planMonthly||'')}" placeholder="Madhan = si siman"></label></div>
   <h2>Deymaha (laan kasta saf gaar ah)</h2><p class="mut">Laanta · Lacagta · Taariikhda deynta la qaatay</p><div id="debts">${n.debts.map(debtRow).join('')}</div><button type="button" data-act="addDebt">+ Laan kale</button>
   <label style="margin-top:10px">Faahfaahin (memo)<textarea name="note" rows="2">${esc(n.note)}</textarea></label><p id="ferr" class="bad"></p>
   <div class="row"><button class="p">Kaydi</button><button type="button" data-act="close">Jooji</button></div></form>`);
@@ -293,7 +295,7 @@ function view(id){
   const where=[...new Set((x.debts||[]).map(d=>d.branch))];
   open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${monBadge(k.mon)} ${badge(k.st)}</h2><span><button data-act="hform" data-id="${esc(x.id)}">📄 Heshiis</button> <button data-act="printD" data-id="${esc(x.id)}">🖨 Print</button> <button data-act="close">Xir</button></span></div>
   <p>Tel: ${esc(x.phone||'—')}<br>Damiin: ${esc(x.gname||'—')} ${esc(x.gphone)}<br>Bilow: ${esc(x.start||'—')} · ${num(x.months)||'—'} bilood · qiyaastii ${money(Math.round(k.monthly))} bishii${x.note?'<br>Memo: '+esc(x.note):''}</p>
-  <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Discount (DIS)',money(k.disc))}${card('Haraaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
+  <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Discount (DIS)',money(k.disc),'lacag la cafiyay ama luntay')}${card('Haraaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
   ${k.left>0?remindButtons(x,k):''}
   <h2>Meelaha lagu leeyahay</h2>${table(['Laanta','#Deynta','#La bixiyay','#Haraaga'],where.map(b=>{const r=inBr(x,b);return`<tr><td>${esc(bname(b))}</td><td class="n">${money(r.t)}</td><td class="n">${money(r.p)}</td><td class="n">${money(r.l)}</td></tr>`}))}
   <h2>Lacag bixin cusub</h2>${admin?'<p class="mut">Discount: Habka ka dooro DIS. Lacag lama xereeyo, haraaga ayaa yaraada.</p>':''}<form id="pf" data-id="${esc(x.id)}" class="grid"><label>Laanta<select name="branch">${opts(where.map(b=>[b,bname(b)]),where.find(b=>inBr(x,b).l>0))}</select></label><label>Lacagta<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Taariikhda<input name="date" type="date" value="${today()}" max="${today()}" required></label><label>Habka<select name="method">${opts(['Cash','Zaad','e-Dahab','Bangi',...(admin?['DIS']:[])].map(v=>[v,v]),'Cash')}</select></label><label>Qofka ururiyay<input name="by" list="who"><datalist id="who">${who.map(w=>`<option value="${esc(w)}">`).join('')}</datalist></label><label>&nbsp;<button class="p" style="width:100%">Kaydi bixinta</button></label></form><p id="perr" class="bad"></p>
@@ -392,7 +394,8 @@ document.addEventListener('submit',async e=>{
       if(dup){$('#ferr').textContent='Telefoonkan waxa hore u leh '+dup.name+'. Ku dar deynta diiwaankiisa.';return}
       const bad=old&&(old.payments||[]).some(p=>!debts.some(d=>d.branch===p.branch));
       if(bad){$('#ferr').textContent='Lama saari karo laan uu lacag ku bixiyay.';return}
-      const x={payments:[],log:[],...old,...v,id:old?old.id:uid(),months:num(v.months),debts};
+      const x={payments:[],log:[],...old,...v,id:old?old.id:uid(),months:num(v.months),planMonthly:num(v.planMonthly),debts};
+      if(x.planMonthly>sum(debts,d=>d.amount)){$('#ferr').textContent='Lacagta bishii kama badnaan karto deynta.';return}
       if(old&&(old.start!==x.start||num(old.months)!==x.months||sum(old.debts,d=>d.amount)!==sum(x.debts,d=>d.amount))){x.planBase=0;x.planDate=''}
       if(await save(()=>cloud.saveDebtor(x,!old)))view(x.id);
     }
