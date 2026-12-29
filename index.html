@@ -101,6 +101,9 @@ tr.m-red{background:#c62f2414}tr.m-yellow{background:#f4c43024}tr.m-green{backgr
 .months{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.months button{flex:1 1 140px}.months .mb{font-size:15px;margin-right:6px}
 .gf[hidden]{display:none}
 @media print{#paper .contract.full{font-size:15px;line-height:1.55}#paper .contract.full p{margin:6px 0}#paper .contract.full .line{margin-top:44px}}
+.rc{border:2px solid #0b2447;border-radius:10px;padding:14px 18px;color:#000;break-inside:avoid;font-size:14px}
+.rc h2{border:0;padding:0;margin:8px 0;text-align:center;font-size:17px}.rc table td{border:0;padding:3px 6px}.rc .big{font-size:18px;font-weight:700}
+.cutline{border-top:1px dashed #555;margin:7mm 0}
 </style>
 </head>
 <body>
@@ -148,7 +151,7 @@ function calc(x){
 }
 const MB={red:'Ma bixin',yellow:'Qayb',green:'Wuu bixiyay',none:'Aan la gaadhin'};
 const monBadge=k=>`<span class="mb mb-${k}">${MB[k]}</span>`;
-const ST={done:['Dhammaystiran','ok'],late:['Dib u dhac','bad'],run:['Socda','warn'],noplan:['Qorshe la’aan','mut']};
+const ST={done:['Dhammaystiran','ok'],late:['Dib u dhac','bad'],run:['Socda','warn'],noplan:['Ballan la’aan','mut']};
 const badge=s=>`<span class="${ST[s][1]}">${ST[s][0]}</span>`;
 const inBr=(x,b)=>{const t=sum((x.debts||[]).filter(d=>d.branch===b),d=>d.amount),q=(x.payments||[]).filter(d=>d.branch===b),p=sum(q.filter(d=>!isDis(d)),d=>d.amount),d=sum(q.filter(isDis),d=>d.amount);return{t,p,d,l:Math.round((t-p-d)*100)/100}};
 const isDis=p=>p.method==='DIS';
@@ -168,7 +171,7 @@ V.dash=()=>{
     const v=sum(l,z=>z);return`<tr><td>${n}</td><td class="n">${money(v)}</td><td>${bar(pct(v,left))}</td></tr>`});
   const late=c.filter(r=>r.st==='late').sort((a,b)=>b.late-a.late),due=reminders();
   return`<div class="hero"><div class="ring" style="background:conic-gradient(var(--gold) ${yp*3.6}deg,#ffffff26 0)"><b>${yp}%</b></div>
-  <div><small>Haraaga maqan</small><div class="big">${money(left)}</div><small>Hadafka sannadkan: ${money(yr)} / ${money(S.target)}</small></div></div>
+  <div><small>Hadhaaga maqan</small><div class="big">${money(left)}</div><small>Hadafka sannadkan: ${money(yr)} / ${money(S.target)}</small></div></div>
   <h2>Bixinta bishan</h2><div class="months">${Object.keys(MB).map(k=>`<button data-act="goMon" data-id="${k}">${monBadge(k)} <b>${c.filter(r=>r.mon===k).length}</b></button>`).join('')}</div>
   <div class="cards">
   ${card('Deynta guud',money(total),D.length+' deynbixiye')}
@@ -176,12 +179,12 @@ V.dash=()=>{
   ${card('Bishan la xereeyay',money(pm),'Hadafka bishii '+money(Math.round(tm)),pm<tm?'warn':'ok')}
   ${card('Dib u dhac',money(sum(late,r=>r.late)),late.length+' qof','bad')}
   ${card('Discount (DIS)',money(disc),'lacag la cafiyay ama luntay','warn')}
-  ${card('Qorshe la’aan',c.filter(r=>r.st==='noplan').length,'aan lahayn muddo bixin','warn')}</div>
-  <h2>Xasuusin maanta</h2>${table(['Magaca','Telefoon','Ballanta','#Haraaga',''],due.slice(0,20).map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td>${esc(r.x.promise)}</td><td class="n">${money(r.left)}</td><td>Xasuusi →</td></tr>`),'Maanta ballan dhacday ma jirto.')}
+  ${card('Ballan la’aan',c.filter(r=>r.st==='noplan').length,'aan lahayn muddo bixin','warn')}</div>
+  <h2>Xasuusin maanta</h2>${table(['Magaca','Telefoon','Ballanta','#Hadhaaga',''],due.slice(0,20).map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td>${esc(r.x.promise)}</td><td class="n">${money(r.left)}</td><td>Xasuusi →</td></tr>`),'Maanta ballan dhacday ma jirto.')}
   ${due.length?'<p><button data-act="staff">Xasuusi shaqaalaha</button></p>':''}
-  <h2>Laamaha</h2>${table(['Laanta','#Deynta','#La bixiyay','#Haraaga','Horumar'],S.branches.map(b=>{const l=D.map(x=>inBr(x,b.id)),t=sum(l,r=>r.t),p=sum(l,r=>r.p),h=sum(l,r=>r.l);return t||p?`<tr class="c" data-act="goBr" data-id="${esc(b.id)}"><td>${esc(b.name)}</td><td class="n">${money(t)}</td><td class="n">${money(p)}</td><td class="n">${money(h)}</td><td>${bar(pct(p,t))}</td></tr>`:''}).filter(Boolean))}
+  <h2>Branches</h2>${table(['Laanta','#Deynta','#La bixiyay','#Hadhaaga','Horumar'],S.branches.map(b=>{const l=D.map(x=>inBr(x,b.id)),t=sum(l,r=>r.t),p=sum(l,r=>r.p),h=sum(l,r=>r.l);return t||p?`<tr class="c" data-act="goBr" data-id="${esc(b.id)}"><td>${esc(b.name)}</td><td class="n">${money(t)}</td><td class="n">${money(p)}</td><td class="n">${money(h)}</td><td>${bar(pct(p,t))}</td></tr>`:''}).filter(Boolean))}
   <h2>Muddada deynta</h2>${table(['Muddada','#Lacagta','Saamiga'],D.length?ages:[])}
-  <h2>Kuwa ugu dib u dhaca badan</h2>${table(['Magaca','Telefoon','#Dib u dhac','#Haraaga','Ballanta'],late.slice(0,15).map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="n bad">${money(r.late)}</td><td class="n">${money(r.left)}</td><td>${esc(r.x.promise||'—')}</td></tr>`),'Cidina dib uma dhicin.')}`;
+  <h2>Kuwa ugu dib u dhaca badan</h2>${table(['Magaca','Telefoon','#Dib u dhac','#Hadhaaga','Ballanta'],late.slice(0,15).map(r=>`<tr class="c" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="n bad">${money(r.late)}</td><td class="n">${money(r.left)}</td><td>${esc(r.x.promise||'—')}</td></tr>`),'Cidina dib uma dhicin.')}`;
 };
 
 function filtered(){
@@ -189,27 +192,27 @@ function filtered(){
   return D.map(x=>({x,...calc(x)})).filter(r=>(!q||[r.x.name,r.x.phone,r.x.gname,r.x.gphone].join(' ').toLowerCase().includes(q))&&(!F.br||(r.x.debts||[]).some(d=>d.branch===F.br))&&(!F.st||r.st===F.st)&&(!F.mon||r.mon===F.mon)).sort((a,b)=>b.left-a.left);
 }
 function debtorRows(){
-  return table(['Magaca','Telefoon','Laamaha','#Deynta','#La bixiyay','#Haraaga','Bishan','Xaalad'],filtered().map(r=>`<tr class="c m-${r.mon}" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="w">${[...new Set((r.x.debts||[]).map(d=>bname(d.branch)))].map(esc).join(', ')}</td><td class="n">${money(r.total)}</td><td class="n">${money(r.paid)}</td><td class="n">${money(r.left)}</td><td>${monBadge(r.mon)}</td><td>${badge(r.st)}</td></tr>`),'Deynbixiye lama helin. Ku bilow “Diiwaangeli” ama “Ka soo geli CSV”.');
+  return table(['Magaca','Telefoon','Branches','#Deynta','#La bixiyay','#Hadhaaga','Bishan','Xaalad'],filtered().map(r=>`<tr class="c m-${r.mon}" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="w">${[...new Set((r.x.debts||[]).map(d=>bname(d.branch)))].map(esc).join(', ')}</td><td class="n">${money(r.total)}</td><td class="n">${money(r.paid)}</td><td class="n">${money(r.left)}</td><td>${monBadge(r.mon)}</td><td>${badge(r.st)}</td></tr>`),'Deynbixiye lama helin. Ku bilow “Diiwaangeli” ama “Ka soo geli CSV”.');
 }
 V.debtors=()=>`<div class="row"><button class="p" data-act="edit">+ Diiwaangeli deynbixiye</button><button data-act="hform">📄 Heshiis cusub</button>${admin?'<button data-act="csvOpen">Ka soo geli CSV</button>':''}</div>
-<div class="row"><div class="grow"><input id="q" placeholder="Raadi magac ama telefoon" value="${esc(F.q)}"></div><select id="fbr">${brOpts(F.br,'Dhammaan laamaha')}</select><select id="fmon"><option value="">Bishan: dhammaan</option>${opts(Object.entries(MB),F.mon)}</select><select id="fst"><option value="">Dhammaan xaaladaha</option>${opts(Object.entries(ST).map(([k,v])=>[k,v[0]]),F.st)}</select></div><div id="list">${debtorRows()}</div>`;
+<div class="row"><div class="grow"><input id="q" placeholder="Raadi magac ama telefoon" value="${esc(F.q)}"></div><select id="fbr">${brOpts(F.br,'Dhammaan Branches')}</select><select id="fmon"><option value="">Bishan: dhammaan</option>${opts(Object.entries(MB),F.mon)}</select><select id="fst"><option value="">Dhammaan xaaladaha</option>${opts(Object.entries(ST).map(([k,v])=>[k,v[0]]),F.st)}</select></div><div id="list">${debtorRows()}</div>`;
 
 V.branches=()=>{
-  if(!F.sel)return`<h2>${esc(S.company)}: laamaha</h2><div class="cards">${S.branches.map(b=>{const l=D.map(x=>inBr(x,b.id));return`<button class="card" style="text-align:left" data-act="goBr" data-id="${esc(b.id)}"><span>${esc(b.name)}</span><b>${money(sum(l,r=>r.l))}</b><span>${l.filter(r=>r.l>0).length} deynbixiye</span></button>`}).join('')}</div>`;
+  if(!F.sel)return`<h2>${esc(S.company)}: Branches</h2><div class="cards">${S.branches.map(b=>{const l=D.map(x=>inBr(x,b.id));return`<button class="card" style="text-align:left" data-act="goBr" data-id="${esc(b.id)}"><span>${esc(b.name)}</span><b>${money(sum(l,r=>r.l))}</b><span>${l.filter(r=>r.l>0).length} deynbixiye</span></button>`}).join('')}</div>`;
   const rows=D.map(x=>({x,mon:calc(x).mon,...inBr(x,F.sel)})).filter(r=>r.t||r.p).sort((a,b)=>b.l-a.l);
-  return`<div class="row"><button data-act="goBr" data-id="">← Dhammaan laamaha</button>${admin?'<button data-act="brCsv">Soo deji CSV</button>':''}</div><h2>${esc(bname(F.sel))}: ${money(sum(rows,r=>r.l))} ayaa maqan</h2>
-  ${table(['Magaca','Telefoon','#Deynta laantan','#La bixiyay','#Haraaga','Bishan','Meelaha kale ee lagu leeyahay'],rows.map(r=>`<tr class="c m-${r.mon}" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="n">${money(r.t)}</td><td class="n">${money(r.p)}</td><td class="n">${money(r.l)}</td><td>${monBadge(r.mon)}</td><td class="w">${esc(others(r.x,F.sel))||'—'}</td></tr>`),'Laantan cid deyn kuma leh.')}`;
+  return`<div class="row"><button data-act="goBr" data-id="">← Dhammaan Branches</button>${admin?'<button data-act="brCsv">Soo deji CSV</button>':''}</div><h2>${esc(bname(F.sel))}: ${money(sum(rows,r=>r.l))} ayaa maqan</h2>
+  ${table(['Magaca','Telefoon','#Deynta laantan','#La bixiyay','#Hadhaaga','Bishan','Meelaha kale ee lagu leeyahay'],rows.map(r=>`<tr class="c m-${r.mon}" data-act="view" data-id="${esc(r.x.id)}"><td>${esc(r.x.name)}</td><td>${esc(r.x.phone)}</td><td class="n">${money(r.t)}</td><td class="n">${money(r.p)}</td><td class="n">${money(r.l)}</td><td>${monBadge(r.mon)}</td><td class="w">${esc(others(r.x,F.sel))||'—'}</td></tr>`),'Laantan cid deyn kuma leh.')}`;
 };
 const others=(x,b)=>S.branches.filter(o=>o.id!==b).map(o=>[o.name,inBr(x,o.id).l]).filter(a=>a[1]>0).map(a=>a[0]+' ('+S.currency+a[1].toLocaleString('en-US')+')').join(', ');
 
 const ET={handover:'Lacag laanta loo dhiibay',salary:'Mushahar ururin',cost:'Kharash ururin'};
 V.expenses=()=>{
   const P=allPays(),got=sum(P,p=>p.amount),out=sum(E,e=>e.amount);
-  return`<div class="cards">${card('La soo xereeyay',money(got))}${card('Laamaha loo dhiibay',money(sum(E.filter(e=>e.type==='handover'),e=>e.amount)))}${card('Mushahar iyo kharash',money(sum(E.filter(e=>e.type!=='handover'),e=>e.amount)))}${card('Gacanta ku hadhay',money(got-out),'xereyn − wax kasta oo baxay',got<out?'bad':'ok')}</div>
+  return`<div class="cards">${card('La soo xereeyay',money(got))}${card('Branches loo dhiibay',money(sum(E.filter(e=>e.type==='handover'),e=>e.amount)))}${card('Mushahar iyo kharash',money(sum(E.filter(e=>e.type!=='handover'),e=>e.amount)))}${card('Gacanta ku hadhay',money(got-out),'xereyn − wax kasta oo baxay',got<out?'bad':'ok')}</div>
   <h2>Diiwaangeli lacag baxday</h2><form id="ef" class="card grid">
   <label>Nooca<select name="type">${opts(Object.entries(ET),'handover')}</select></label><label>Laanta<select name="branch">${brOpts('','Guud (laan gaar ah maaha)')}</select></label>
   <label>Lacagta<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Taariikhda<input name="date" type="date" value="${today()}" required></label>
-  <label>Faahfaahin<input name="note"></label><label>&nbsp;<button class="p" style="width:100%">Kaydi</button></label></form>
+  <label>Faahfaahin<input name="note"></label><label>&nbsp;<button class="p" style="width:100%">Save</button></label></form>
   <h2>Laan kasta</h2>${table(['Laanta','#La xereeyay','#Loo dhiibay','#Mushahar/kharash','#Weli lama dhiibin'],[...S.branches,{id:'',name:'Guud'}].map(b=>{const g=sum(P.filter(p=>p.branch===b.id),p=>p.amount),l=E.filter(e=>(e.branch||'')===b.id),h=sum(l.filter(e=>e.type==='handover'),e=>e.amount),k=sum(l.filter(e=>e.type!=='handover'),e=>e.amount);return g||h||k?`<tr><td>${esc(b.name)}</td><td class="n">${money(g)}</td><td class="n">${money(h)}</td><td class="n">${money(k)}</td><td class="n">${money(g-h-k)}</td></tr>`:''}).filter(Boolean))}
   <h2>Diiwaanka</h2>${table(['Taariikh','Nooca','Laanta','#Lacag','Faahfaahin',''],[...E].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<tr><td>${esc(e.date)}</td><td>${ET[e.type]||''}</td><td>${e.branch?esc(bname(e.branch)):'Guud'}</td><td class="n">${money(e.amount)}</td><td class="w">${esc(e.note)}</td><td>${admin?`<button class="d" data-act="delExp" data-id="${esc(e.id)}">Tirtir</button>`:''}</td></tr>`))}`;
 };
@@ -225,7 +228,7 @@ V.report=()=>{
   const max=Math.max(1,...months.map(m=>m.g));
   return`<div class="row"><select id="yr">${opts(years.map(v=>[String(v),String(v)]),String(F.year))}</select><button data-act="repCsv">Soo deji CSV</button></div>
   <div class="cards">${card('La xereeyay '+F.year,money(g),pct(g,num(S.target))+'% hadafka '+money(S.target),'ok')}${card('Kharashka ururinta',money(c),g?(c/g*100).toFixed(1)+'% wixii la xereeyay':'')}${card('Faa’iidada saafiga ah',money(g-c),'xereyn − mushahar iyo kharash')}</div>
-  <h2>Bil kasta</h2>${table(['Bisha','#La xereeyay','#Laamaha loo dhiibay','#Mushahar/kharash','Jaantus'],months.map(m=>`<tr><td>${m.n}</td><td class="n">${money(m.g)}</td><td class="n">${money(m.h)}</td><td class="n">${money(m.c)}</td><td style="width:35%">${bar(pct(m.g,max))}</td></tr>`))}
+  <h2>Bil kasta</h2>${table(['Bisha','#La xereeyay','#Branches loo dhiibay','#Mushahar/kharash','Jaantus'],months.map(m=>`<tr><td>${m.n}</td><td class="n">${money(m.g)}</td><td class="n">${money(m.h)}</td><td class="n">${money(m.c)}</td><td style="width:35%">${bar(pct(m.g,max))}</td></tr>`))}
   <h2>Laan kasta</h2>${table(['Laanta','#La xereeyay'],S.branches.map(b=>{const v=sum(P.filter(p=>p.branch===b.id),p=>p.amount);return v?`<tr><td>${esc(b.name)}</td><td class="n">${money(v)}</td></tr>`:''}).filter(Boolean))}`;
 };
 
@@ -234,13 +237,13 @@ V.settings=()=>languageBox()+(admin?`<form id="sf" class="card grid">
 <label>Hadafka sannadka<input name="target" type="number" min="0" value="${num(S.target)}"></label><label>Shaqaalaha ururiya (hakad u dhexeysii)<input name="collectors" value="${esc(S.collectors)}"></label>
 <label>Telefoonada shaqaalaha (Magac 063..., Magac 063...)<input name="staff" value="${esc(S.staff)}"></label><label>Heshiiska: cinwaanka labaad<input name="sub" value="${esc(S.sub)}"></label><label>Masuulka saxeexa<input name="rep" value="${esc(S.rep)}"></label><label>Telefoonka masuulka<input name="repTel" value="${esc(S.repTel)}"></label><label>Zaad-ka lacagta<input name="zaad" value="${esc(S.zaad)}"></label><label>e-Dahab-ka lacagta<input name="edahab" value="${esc(S.edahab)}"></label>
 <label style="grid-column:1/-1">Fariinta xasuusinta ({magac} {lacag} {shirkad})<textarea name="msg" rows="2">${esc(S.msg)}</textarea></label>
-<label>&nbsp;<button class="p" style="width:100%">Kaydi</button></label></form>
+<label>&nbsp;<button class="p" style="width:100%">Save</button></label></form>
 <h2>Users iyo admin</h2><div id="users"><p class="mut">Sug…</p></div>
-<h2>Laamaha</h2>${table(['Magaca','Xaalad',''],S.branches.map(b=>`<tr><td><input data-bn="${esc(b.id)}" value="${esc(b.name)}" style="min-width:220px"></td><td>${b.on?'Furan':'Xiran'}</td><td><button data-act="brSave" data-id="${esc(b.id)}">Kaydi magaca</button> <button data-act="brToggle" data-id="${esc(b.id)}">${b.on?'Xir':'Fur'}</button></td></tr>`))}
+<h2>Branches</h2>${table(['Magaca','Xaalad',''],S.branches.map(b=>`<tr><td><input data-bn="${esc(b.id)}" value="${esc(b.name)}" style="min-width:220px"></td><td>${b.on?'Furan':'Xidhan'}</td><td><button data-act="brSave" data-id="${esc(b.id)}">Save magaca</button> <button data-act="brToggle" data-id="${esc(b.id)}">${b.on?'Xidh':'Fur'}</button></td></tr>`))}
 <div class="row" style="margin-top:8px"><div class="grow"><input id="newbr" placeholder="Magaca laanta cusub"></div><button data-act="brAdd">+ Ku dar laan</button></div>
 <h2>Nuqul kayd ah (backup)</h2><p class="mut">Toddobaad kasta hal mar soo deji, meel ammaan ah dhig.</p><div class="row"><button class="p" data-act="backup">Soo deji backup</button><label>Ka soo celi backup<input type="file" id="restore" accept=".json"></label></div>`:'');
 
-const TABS={dash:'Dashboard',debtors:'Deynbixiyeyaal',branches:'Laamaha',expenses:'Xisaabin',report:'Warbixin sannadle',settings:'Settings'};
+const TABS={dash:'Dashboard',debtors:'Deynbixiyeyaal',branches:'Branches',expenses:'Xisaabin',report:'Warbixin sannadle',settings:'Settings'};
 const allowed=()=>Object.keys(TABS).filter(k=>admin||['dash','debtors','branches','settings'].includes(k));
 function lockScreen(){
   if(cloud.error)return`<p class="bad">${esc(cloud.error)}</p>`;
@@ -287,20 +290,20 @@ function editForm(x){
   <label>Taariikhda uu bixinta bilaabayo<input name="start" type="date" value="${esc(n.start)}"></label><label>Muddada (bilood)<input name="months" type="number" min="1" max="120" value="${esc(n.months)}"></label><label>Lacagta bishii (haddii uu sheego)<input name="planMonthly" type="number" min="0.01" step="0.01" value="${esc(n.planMonthly||'')}" placeholder="Madhan = si siman"></label></div>
   <h2>Deymaha (laan kasta saf gaar ah)</h2><p class="mut">Laanta · Lacagta · Taariikhda deynta la qaatay</p><div id="debts">${n.debts.map(debtRow).join('')}</div><button type="button" data-act="addDebt">+ Laan kale</button>
   <label style="margin-top:10px">Faahfaahin (memo)<textarea name="note" rows="2">${esc(n.note)}</textarea></label><p id="ferr" class="bad"></p>
-  <div class="row"><button class="p">Kaydi</button><button type="button" data-act="close">Jooji</button></div></form>`);
+  <div class="row"><button class="p">Save</button><button type="button" data-act="close">Back</button></div></form>`);
 }
 function view(id){
   const x=D.find(d=>d.id===id);if(!x)return dlg.close();
   const k=calc(x),who=String(S.collectors).split(',').map(s=>s.trim()).filter(Boolean);
   const where=[...new Set((x.debts||[]).map(d=>d.branch))];
-  open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${monBadge(k.mon)} ${badge(k.st)}</h2><span><button data-act="hform" data-id="${esc(x.id)}">📄 Heshiis</button> <button data-act="printD" data-id="${esc(x.id)}">🖨 Print</button> <button data-act="close">Xir</button></span></div>
+  open(`<div data-view="${esc(x.id)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(x.name)} ${monBadge(k.mon)} ${badge(k.st)}</h2><span><button data-act="hform" data-id="${esc(x.id)}">📄 Heshiis</button> <button data-act="printD" data-id="${esc(x.id)}">🖨 Print</button> <button data-act="close">Xidh</button></span></div>
   <p>Tel: ${esc(x.phone||'—')}<br>Damiin: ${esc(x.gname||'—')} ${esc(x.gphone)}<br>Bilow: ${esc(x.start||'—')} · ${num(x.months)||'—'} bilood · qiyaastii ${money(Math.round(k.monthly))} bishii${x.note?'<br>Memo: '+esc(x.note):''}</p>
-  <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Discount (DIS)',money(k.disc),'lacag la cafiyay ama luntay')}${card('Haraaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
+  <div class="cards">${card('Deynta',money(k.total))}${card('La bixiyay',money(k.paid))}${card('Discount (DIS)',money(k.disc),'lacag la cafiyay ama luntay')}${card('Hadhaaga',money(k.left))}${card('Dib u dhac',money(k.late),'',k.late?'bad':'')}</div>
   ${k.left>0?remindButtons(x,k):''}
-  <h2>Meelaha lagu leeyahay</h2>${table(['Laanta','#Deynta','#La bixiyay','#Haraaga'],where.map(b=>{const r=inBr(x,b);return`<tr><td>${esc(bname(b))}</td><td class="n">${money(r.t)}</td><td class="n">${money(r.p)}</td><td class="n">${money(r.l)}</td></tr>`}))}
-  <h2>Lacag bixin cusub</h2>${admin?'<p class="mut">Discount: Habka ka dooro DIS. Lacag lama xereeyo, haraaga ayaa yaraada.</p>':''}<form id="pf" data-id="${esc(x.id)}" class="grid"><label>Laanta<select name="branch">${opts(where.map(b=>[b,bname(b)]),where.find(b=>inBr(x,b).l>0))}</select></label><label>Lacagta<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Taariikhda<input name="date" type="date" value="${today()}" max="${today()}" required></label><label>Habka<select name="method">${opts(['Cash','Zaad','e-Dahab','Bangi',...(admin?['DIS']:[])].map(v=>[v,v]),'Cash')}</select></label><label>Qofka ururiyay<input name="by" list="who"><datalist id="who">${who.map(w=>`<option value="${esc(w)}">`).join('')}</datalist></label><label>&nbsp;<button class="p" style="width:100%">Kaydi bixinta</button></label></form><p id="perr" class="bad"></p>
-  <h2>Taariikhda bixinta</h2>${table(['Taariikh','Laanta','#Lacag','Habka','Ururiye',''],(x.payments||[]).map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(bname(p.branch))}</td><td class="n">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.by)}</td><td>${admin?`<button class="d" data-act="delPay" data-id="${esc(p.id)}">Tirtir</button>`:''}</td></tr>`))}
-  <h2>La socodka</h2><form id="nf" data-id="${esc(x.id)}" class="grid"><label>Maxaa la isla gartay?<input name="text" required></label><label>Taariikhda ballanta<input name="promise" type="date"></label><label>&nbsp;<button style="width:100%">Kaydi</button></label></form>
+  <h2>Meelaha lagu leeyahay</h2>${table(['Laanta','#Deynta','#La bixiyay','#Hadhaaga'],where.map(b=>{const r=inBr(x,b);return`<tr><td>${esc(bname(b))}</td><td class="n">${money(r.t)}</td><td class="n">${money(r.p)}</td><td class="n">${money(r.l)}</td></tr>`}))}
+  <h2>Lacag bixin cusub</h2>${admin?'<p class="mut">Discount: Habka ka dooro DIS. Lacag lama xereeyo, hadhaaga ayaa yaraada.</p>':''}<form id="pf" data-id="${esc(x.id)}" class="grid"><label>Laanta<select name="branch">${opts(where.map(b=>[b,bname(b)]),where.find(b=>inBr(x,b).l>0))}</select></label><label>Lacagta<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Taariikhda<input name="date" type="date" value="${today()}" max="${today()}" required></label><label>Habka<select name="method">${opts(['Cash','Zaad','e-Dahab','Bangi',...(admin?['DIS']:[])].map(v=>[v,v]),'Cash')}</select></label><label>Qofka ururiyay<input name="by" list="who"><datalist id="who">${who.map(w=>`<option value="${esc(w)}">`).join('')}</datalist></label><label>&nbsp;<button class="p" style="width:100%">Save bixinta</button></label></form><p id="perr" class="bad"></p>
+  <h2>Taariikhda bixinta</h2>${table(['Taariikh','Laanta','#Lacag','Habka','Ururiye',''],(x.payments||[]).map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(bname(p.branch))}</td><td class="n">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.by)}</td><td>${isDis(p)?'':`<button data-act="receipt" data-id="${esc(p.id)}">🖨 Rasiid</button> `}${admin?`<button class="d" data-act="delPay" data-id="${esc(p.id)}">Tirtir</button>`:''}</td></tr>`))}
+  <h2>La socodka</h2><form id="nf" data-id="${esc(x.id)}" class="grid"><label>Maxaa la isla gartay?<input name="text" required></label><label>Taariikhda ballanta<input name="promise" type="date"></label><label>&nbsp;<button style="width:100%">Save</button></label></form>
   <ul>${(x.log||[]).slice().reverse().map(l=>`<li>${esc(l.date)}: ${esc(l.text)}</li>`).join('')}</ul>
   <div class="row">${admin?`<button data-act="edit" data-id="${esc(x.id)}">Wax ka beddel</button><button class="d" data-act="delD" data-id="${esc(x.id)}">Tirtir deynbixiyaha</button>`:''}</div></div>`);
 }
@@ -340,7 +343,7 @@ function readImport(text){
 function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Hubaal? Mar kale riix';return false}
 const ADMIN_ONLY=['delD','delPay','delExp','brSave','brToggle','brAdd','brCsv','repCsv','backup','csvOpen','tpl','doImport','clearAll'];
 const act={
-  lock,install:installApp,staff:staffDialog,remind:logReminder,hform:contractForm,hprint:printContract,clear:clearOne,clearAll:clearAll,print:printTab,printD:printDebtor,inbox:openInbox,allow:allowNotify,copy:copyMsg,
+  lock,install:installApp,staff:staffDialog,remind:logReminder,receipt:printReceipt,hform:contractForm,hprint:printContract,clear:clearOne,clearAll:clearAll,print:printTab,printD:printDebtor,inbox:openInbox,allow:allowNotify,copy:copyMsg,
   tab:(id)=>{tab=id;if(id==='branches')F.sel='';render()},
   goMon:(id)=>{tab='debtors';F.q=F.br=F.st='';F.mon=id;render()},
   goBr:(id)=>{tab='branches';F.sel=id;render()},
@@ -353,10 +356,10 @@ const act={
   brSave:(id)=>{const v=[...document.querySelectorAll('[data-bn]')].find(i=>i.dataset.bn===id).value.trim();if(v)putS({branches:S.branches.map(b=>b.id===id?{...b,name:v}:b)})},
   brToggle:(id)=>putS({branches:S.branches.map(b=>b.id===id?{...b,on:!b.on}:b)}),
   brAdd:()=>{const v=$('#newbr').value.trim();if(v){$('#newbr').blur();putS({branches:[...S.branches,{id:'b'+uid(),name:v,on:true}]})}},
-  brCsv:()=>download('laanta.csv',csv([['Magaca','Telefoon','Deynta','La bixiyay','Haraaga','Meelaha kale'],...D.map(x=>[x,inBr(x,F.sel)]).filter(([,r])=>r.t||r.p).map(([x,r])=>[x.name,x.phone,r.t,r.p,r.l,others(x,F.sel)])])),
-  repCsv:()=>download('warbixin-'+F.year+'.csv',csv([['Bisha','La xereeyay','Laamaha loo dhiibay','Mushahar iyo kharash'],...yearData().months.map(m=>[m.n,m.g,m.h,m.c])])),
+  brCsv:()=>download('laanta.csv',csv([['Magaca','Telefoon','Deynta','La bixiyay','Hadhaaga','Meelaha kale'],...D.map(x=>[x,inBr(x,F.sel)]).filter(([,r])=>r.t||r.p).map(([x,r])=>[x.name,x.phone,r.t,r.p,r.l,others(x,F.sel)])])),
+  repCsv:()=>download('warbixin-'+F.year+'.csv',csv([['Bisha','La xereeyay','Branches loo dhiibay','Mushahar iyo kharash'],...yearData().months.map(m=>[m.n,m.g,m.h,m.c])])),
   backup:()=>download('badar-backup-'+today()+'.json',JSON.stringify({settings:S,debtors:D,expenses:E})),
-  csvOpen:()=>{pending=null;open(`<h2 style="margin-top:0">Ka soo geli CSV</h2><p>Excel ku qor, kadib “Save as CSV”. Saf kasta = hal deyn. Magac iyo telefoon isku mid ah = hal qof. Taariikhda: 25/03/2026 (maalin/bil/sano) ama 03/2026.</p><p class="mut">Magacyada laamaha: ${S.branches.map(b=>esc(b.name)).join(' · ')}</p><div class="row"><button data-act="tpl">Soo deji qaab-dhismeedka</button><input type="file" id="csvf" accept=".csv"></div><div id="prev"></div><button data-act="close">Xir</button>`)},
+  csvOpen:()=>{pending=null;open(`<h2 style="margin-top:0">Ka soo geli CSV</h2><p>Excel ku qor, kadib “Save as CSV”. Saf kasta = hal deyn. Magac iyo telefoon isku mid ah = hal qof. Taariikhda: 25/03/2026 (maalin/bil/sano) ama 03/2026.</p><p class="mut">Magacyada Branches: ${S.branches.map(b=>esc(b.name)).join(' · ')}</p><div class="row"><button data-act="tpl">Soo deji qaab-dhismeedka</button><input type="file" id="csvf" accept=".csv"></div><div id="prev"></div><button data-act="close">Xidh</button>`)},
   tpl:()=>download('deymaha-tusaale.csv',csv([HEAD])),
   doImport:async(_,b)=>{if(!pending)return;b.disabled=true;const list=pending;pending=null;let n=0;for(const x of list){try{await cloud.saveDebtor(x,!D.some(d=>d.id===x.id));n++}catch(e){fail({message:x.name+': '+why(e)})}b.textContent=n+' / '+list.length}b.textContent=n+' / '+list.length+' qof ayaa la kaydiyay';await reload()}
 };
@@ -371,7 +374,7 @@ document.addEventListener('change',async e=>{
   if(t.id==='fst'){F.st=t.value;$('#list').innerHTML=debtorRows()}
   if(t.id==='yr'){F.year=+t.value;render()}
   if(t.id==='csvf'&&admin&&t.files[0]){const r=readImport(await t.files[0].text());pending=r.list;
-    $('#prev').innerHTML=`<p>${r.list.length} qof ayaa diyaar ah, ${r.errs.length} dhibaato.</p><ul class="bad">${r.errs.slice(0,30).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${r.list.length?'<p><b>Ka hor intaanad kaydin, hubi taariikhaha (sano-bil-maalin):</b></p>'+table(['Magaca','Laanta','#Lacagta','Deynta la qaatay','Bixinta bilaabmayso'],r.list.slice(0,8).map(x=>{const d=x.debts[x.debts.length-1];return`<tr><td>${esc(x.name)}</td><td>${esc(bname(d.branch))}</td><td class="n">${money(d.amount)}</td><td>${esc(d.date||'—')}</td><td>${esc(x.start||'—')}</td></tr>`})):''}${r.list.length?'<p><button class="p" data-act="doImport">Kaydi kuwa saxda ah</button></p>':''}`}
+    $('#prev').innerHTML=`<p>${r.list.length} qof ayaa diyaar ah, ${r.errs.length} dhibaato.</p><ul class="bad">${r.errs.slice(0,30).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${r.list.length?'<p><b>Ka hor intaanad kaydin, hubi taariikhaha (sano-bil-maalin):</b></p>'+table(['Magaca','Laanta','#Lacagta','Deynta la qaatay','Bixinta bilaabmayso'],r.list.slice(0,8).map(x=>{const d=x.debts[x.debts.length-1];return`<tr><td>${esc(x.name)}</td><td>${esc(bname(d.branch))}</td><td class="n">${money(d.amount)}</td><td>${esc(d.date||'—')}</td><td>${esc(x.start||'—')}</td></tr>`})):''}${r.list.length?'<p><button class="p" data-act="doImport">Save kuwa saxda ah</button></p>':''}`}
   if(t.id==='restore'&&admin&&t.files[0]){let j;try{j=JSON.parse(await t.files[0].text());if(!Array.isArray(j.debtors)||!Array.isArray(j.expenses))throw 0}catch{return note('Faylkani backup sax ah maaha.')}
     note('Backup-ka ayaa la soo celinayaa…');
     if(await save(()=>cloud.restore(j)))note('Backup-ka waa la soo celiyay.')}
@@ -401,8 +404,8 @@ document.addEventListener('submit',async e=>{
     }
     if(f.id==='pf'){
       const x=D.find(d=>d.id===f.dataset.id),amt=num(v.amount);
-      if(amt>inBr(x,v.branch).l+0.001){$('#perr').textContent='Lacagtu way ka badan tahay haraaga laantan ('+S.currency+inBr(x,v.branch).l+').';return}
-      if(await save(()=>cloud.addPayment(x.id,{...v,amount:amt,id:uid()})))view(x.id);
+      if(amt>inBr(x,v.branch).l+0.001){$('#perr').textContent='Lacagtu way ka badan tahay hadhaaga laantan ('+S.currency+inBr(x,v.branch).l+').';return}
+      const pid=uid();if(await save(()=>cloud.addPayment(x.id,{...v,amount:amt,id:pid}))){view(x.id);if(v.method!=='DIS'){dlg.insertAdjacentHTML('afterbegin',`<p class="card">Lacagta waa la diiwaangeliyay. <button class="p" data-act="receipt" data-id="${pid}">🖨 Daabac rasiidka</button></p>`);dlg.scrollTop=0}}
     }
     if(f.id==='nf'){const x=D.find(d=>d.id===f.dataset.id);if(await save(()=>cloud.addNote(x.id,{id:uid(),date:today(),text:v.text+(v.promise?' (ballan: '+v.promise+')':''),promise:v.promise||null})))view(x.id)}
     if(f.id==='ef'){const id=uid();if(await save(()=>cloud.addExpense(id,{...v,amount:num(v.amount)}))){document.activeElement.blur();render()}}

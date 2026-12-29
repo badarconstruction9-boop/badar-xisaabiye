@@ -30,7 +30,7 @@ function contractForm(id){
     amount=Math.round(l.reduce((t,b)=>t+b.v,0)*100)/100||'';
     branch=l.length>1?l.map(b=>b.n+' ('+usd(b.v)+')').join(', '):(l[0]||{}).n||'';}
   const f=(n,t,v,a='')=>`<label>${t}<input name="${n}" value="${esc(v)}" ${a}></label>`;
-  open(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Heshiis deyn</h2><button data-act="close">Xir</button></div>
+  open(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Heshiis deyn</h2><button data-act="close">Xidh</button></div>
   <form id="hf" data-id="${esc(x?x.id:'')}" class="grid">
   ${f('date','Taariikhda warqadda',today(),'type="date" required')}
   ${f('name','Magaca deynsanaha',x?x.name:'','required')}
