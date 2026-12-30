@@ -1,7 +1,7 @@
 // Luqad, xasuusin, install, users. Waxa loo adeegsadaa function-nada index.html.
 let LANG='so';try{LANG=localStorage.getItem('badar-lang')||'so'}catch{}
 function setLang(v){try{localStorage.setItem('badar-lang',v)}catch{}location.reload()}
-const VERSION='16';
+const VERSION='17';
 const languageBox=()=>`<p class="mut">Version ${VERSION}</p><h2>Language / Luqadda</h2><p><select id="lang" style="width:auto"><option value="so" ${LANG==='so'?'selected':''}>Soomaali</option><option value="en" ${LANG==='en'?'selected':''}>English</option></select></p>`;
 
 // Clear: fariinta oo keliya ayaa la qariyaa (dhammaan qalabka); deynta waxba iskama beddelaan.
@@ -67,9 +67,13 @@ function openInbox(){
 }
 async function allowNotify(){try{await Notification.requestPermission();localStorage.removeItem('badar-notified');updateBell()}catch{}openInbox()}
 
+// Lambarka la taabto si toos ah ayuu u wacaa (mobile)
+const tel=p=>{const d=intl(p),n=d?'+'+d:String(p||'').replace(/\D/g,'');return n?`<a class="tel" href="tel:${n}">${esc(p)}</a>`:esc(p||'—')};
+// @page margin:0 ayaa qariya qoraalka browser-ku ku daro (link, taariikh); margin-ka halkan ayaa laga bixiyaa
+const setPaper=html=>{document.getElementById('paper').innerHTML=`<div class="pg"><div class="pgh"><div class="pgs"></div></div><div class="pgb"><div class="pgi">${html}</div></div><div class="pgf"><div class="pgs"></div></div></div>`};
 // Print: waxa la daabacaa #paper oo keliya
 function printPaper(title,body){
-  document.getElementById('paper').innerHTML=`<div class="phead"><img src="icon-192.png" alt=""><div><b style="font-size:18px">${esc(S.company)}</b><br>${esc(title)} · ${today()}</div></div>${body}`;
+  setPaper(`<div class="phead"><img src="icon-192.png" alt=""><div><b style="font-size:18px">${esc(S.company)}</b><br>${esc(title)} · ${today()}</div></div>${body}`);
   const img=document.querySelector('#paper img'),go=()=>window.print();
   img.complete?go():img.onload=img.onerror=go;
 }
@@ -124,7 +128,7 @@ function printReceipt(pid){
   ${row('Hadhaaga '+esc(bname(p.branch)),money(r.l))}
   ${row('<b>Baaqiga guud ee ku taagan</b>',`<span class="big">${money(k.left)}</span> (${today()})`)}
   </table><div class="sign"><div>Lacag qabtay: ${esc(p.by)}</div><div>Bixiyay (saxeex)</div></div></div>`;
-  document.getElementById('paper').innerHTML=copy('Nuqulka macmiilka')+'<div class="cutline"></div>'+copy('Nuqulka shirkadda');
+  setPaper(copy('Nuqulka macmiilka')+'<div class="cutline"></div>'+copy('Nuqulka shirkadda'));
   Promise.all([...document.querySelectorAll('#paper img')].map(i=>i.decode().catch(()=>{}))).then(()=>window.print());
 }
 

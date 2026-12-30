@@ -114,7 +114,7 @@ async function printContract(){
     if(!await save(()=>cloud.saveDebtor(x,true))){err.textContent='Lama diiwaangelin, heshiiskana lama daabicin.';return}
     f.dataset.id=x.id;add.closest('p').remove();note('');
   }
-  const paper=document.getElementById('paper');paper.innerHTML=contractHtml(v);
+  const paper=document.getElementById('paper');setPaper(contractHtml(v));
   await Promise.all([...paper.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
   window.print();typedWords=false;
   if(!x)return;
